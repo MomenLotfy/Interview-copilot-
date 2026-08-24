@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What's the difference between 'git merge' and 'git rebase'?",
+    "category": "git",
+    "subcategory": "branching",
+    "difficulty": "junior",
+    "expected_concepts": ["merge commit", "linear history", "rewriting commits", "shared branch risk"],
+    "ideal_answer": "'git merge' combines two branches by creating a new merge commit that has both branch histories as parents, preserving exactly what happened and when. 'git rebase' replays your branch's commits on top of another branch's latest commit, producing a linear history without a merge commit — but it rewrites commit hashes, so you should never rebase a branch that others have already pulled and built on.",
+    "key_points": ["merge preserves history with a merge commit", "rebase creates linear history by replaying commits", "rebase rewrites hashes — never rebase shared/public branches"],
+    "follow_up_questions": ["What problems can happen if you rebase a branch that a teammate already pulled?", "When would you prefer rebase over merge in your own workflow?"],
+    "common_mistakes": ["Rebasing a shared branch that others have already based work on", "Not knowing rebase rewrites commit history/hashes"]
+  },
+  {
+    "question": "You accidentally committed a secret (like an API key) to a Git repository — what do you do?",
+    "category": "git",
+    "subcategory": "history_management",
+    "difficulty": "junior",
+    "expected_concepts": ["revoke the secret", "git filter-repo/BFG", "force push", "history rewrite", "rotate credentials"],
+    "ideal_answer": "The first and most important step is to revoke/rotate the exposed secret immediately — removing it from Git history doesn't undo the exposure if it was ever pushed, since it can live in forks, caches, or CI logs. After rotating the credential, I'd remove it from history using a tool like git filter-repo or BFG Repo-Cleaner, force-push the cleaned history, and make sure all collaborators re-clone or reset to the new history.",
+    "key_points": ["rotate/revoke the secret immediately — this is the priority, not the history cleanup", "removing from history doesn't undo prior exposure", "use git filter-repo/BFG to clean history, then force-push", "notify collaborators to re-clone/reset"],
+    "follow_up_questions": ["Why isn't simply deleting the file in a new commit enough?", "How would you prevent this from happening again going forward?"],
+    "common_mistakes": ["Thinking a normal 'git rm' commit removes the secret from history", "Cleaning history but forgetting to actually rotate the leaked credential first"]
+  },
+  {
+    "question": "What's the difference between 'git fetch' and 'git pull'?",
+    "category": "git",
+    "subcategory": "fundamentals",
+    "difficulty": "junior",
+    "expected_concepts": ["fetch downloads without merging", "pull = fetch + merge", "review before integrating"],
+    "ideal_answer": "'git fetch' downloads the latest commits, branches, and tags from the remote into your local repository, but doesn't touch your working branch — it just updates your remote-tracking branches so you can review what changed. 'git pull' does a fetch and then immediately merges (or rebases, depending on config) those changes into your current branch.",
+    "key_points": ["fetch downloads only, doesn't change your working branch", "pull = fetch + merge/rebase automatically", "fetch lets you review remote changes before integrating them"],
+    "follow_up_questions": ["Why might you prefer 'git fetch' followed by a manual review over a direct 'git pull'?", "How do you configure 'git pull' to rebase instead of merge?"],
+    "common_mistakes": ["Thinking fetch and pull do the same thing", "Not knowing pull's default behavior can be configured to rebase instead of merge"]
+  }
+]

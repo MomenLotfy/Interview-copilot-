@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What's the difference between metrics, logs, and traces in observability?",
+    "category": "monitoring",
+    "subcategory": "observability_fundamentals",
+    "difficulty": "junior",
+    "expected_concepts": ["metrics", "logs", "traces", "three pillars", "use cases"],
+    "ideal_answer": "Metrics are numeric, aggregated measurements over time, like CPU usage or request rate — great for dashboards and alerting on trends. Logs are discrete, timestamped event records that give detailed context about what happened at a specific point, useful for root-causing a specific incident. Traces follow a single request as it moves across multiple services, showing where time is spent and where failures occur in distributed systems — essential for debugging microservice latency issues that metrics and logs alone can't fully explain.",
+    "key_points": ["metrics = aggregated numeric trends, good for alerting", "logs = detailed discrete events, good for root cause", "traces = follow a request across services, good for distributed latency debugging"],
+    "follow_up_questions": ["If a request is slow across five microservices, which of these three would you check first and why?", "Why might metrics alone not be enough to catch every kind of incident?"],
+    "common_mistakes": ["Treating logs and metrics as interchangeable", "Not knowing traces are specifically for following one request across service boundaries"]
+  },
+  {
+    "question": "How would you set up an alert that avoids waking people up for non-urgent issues (alert fatigue)?",
+    "category": "monitoring",
+    "subcategory": "alerting",
+    "difficulty": "junior",
+    "expected_concepts": ["symptom-based alerting", "SLO-based alerts", "severity levels", "alert fatigue", "actionability"],
+    "ideal_answer": "I'd alert on symptoms that actually affect users — like elevated error rate or latency breaching an SLO — rather than on every low-level cause metric, since not every anomaly needs a human response. I'd separate alerts by severity: paging alerts only for things that are urgent and actionable right now, with everything else going to a dashboard or a lower-urgency notification channel. Every page-worthy alert should have a clear runbook so the responder knows what to do.",
+    "key_points": ["alert on user-facing symptoms, not every internal cause", "tie alerts to SLOs where possible", "separate paging severity from informational alerts", "every page should be actionable with a runbook"],
+    "follow_up_questions": ["What's the difference between a symptom-based alert and a cause-based alert?", "How would you decide if an alert should page someone immediately versus wait until business hours?"],
+    "common_mistakes": ["Alerting on every metric threshold regardless of user impact", "Paging for issues with no clear action the responder can take"]
+  },
+  {
+    "question": "What is Prometheus, and how does it collect metrics?",
+    "category": "monitoring",
+    "subcategory": "tooling",
+    "difficulty": "junior",
+    "expected_concepts": ["pull-based model", "scraping", "exporters", "time-series database", "PromQL"],
+    "ideal_answer": "Prometheus is an open-source monitoring system built around a pull-based model — it periodically scrapes metrics from HTTP endpoints exposed by applications or exporters, rather than applications pushing metrics to it. Scraped data is stored as time series in its own database, and PromQL is used to query, aggregate, and build alerting rules on that data. Applications that don't natively expose Prometheus-format metrics can use an exporter as a translation layer.",
+    "key_points": ["pull-based scraping model, not push-based", "exporters translate other formats into Prometheus metrics", "data stored as time series, queried with PromQL"],
+    "follow_up_questions": ["Why might a pull-based model be harder for short-lived batch jobs, and how does Prometheus handle that?", "What's the role of Grafana alongside Prometheus?"],
+    "common_mistakes": ["Assuming Prometheus is push-based like some other monitoring tools", "Not knowing what an exporter is for"]
+  }
+]

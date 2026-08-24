@@ -1,0 +1,46 @@
+[
+  {
+    "question": "How would you find which process is using the most CPU on a Linux server?",
+    "category": "linux",
+    "subcategory": "processes",
+    "difficulty": "junior",
+    "expected_concepts": ["top", "htop", "ps aux --sort", "CPU usage", "process id"],
+    "ideal_answer": "I'd run 'top' or 'htop' to see live CPU usage per process, sorted by %CPU. For a one-off snapshot I'd use 'ps aux --sort=-%cpu | head' to list the top CPU consumers with their PIDs, then investigate that specific process further with 'ps -p <pid> -o cmd' or check its logs.",
+    "key_points": ["top/htop for live view", "ps aux --sort=-%cpu for snapshot", "identify PID then investigate the process"],
+    "follow_up_questions": ["How would you find which process is using the most memory instead?", "What would you check next if the process is a runaway application, not a system process?"],
+    "common_mistakes": ["Only mentioning 'top' without knowing how to sort or filter it", "Killing the process immediately without checking what it is first"]
+  },
+  {
+    "question": "What is the difference between a hard link and a symbolic link in Linux?",
+    "category": "linux",
+    "subcategory": "filesystem",
+    "difficulty": "junior",
+    "expected_concepts": ["inode", "hard link", "symlink", "cross-filesystem", "ln -s"],
+    "ideal_answer": "A hard link points directly to the same inode as the original file, so both names are equally valid references to the same data — deleting the original doesn't break the hard link. A symbolic link (symlink) is a separate file that just stores a path to the target; if the target is deleted or moved, the symlink breaks. Symlinks can also cross filesystems and point to directories, hard links can't.",
+    "key_points": ["hard link shares the same inode", "symlink stores a path, can break", "symlinks can cross filesystems, hard links cannot"],
+    "follow_up_questions": ["How would you check how many hard links a file has?", "Why might you prefer a symlink over a hard link in a deployment setup?"],
+    "common_mistakes": ["Saying hard links and symlinks are basically the same thing", "Not knowing symlinks can point to directories but hard links can't"]
+  },
+  {
+    "question": "A service won't start and you check 'systemctl status' — what do you look at next?",
+    "category": "linux",
+    "subcategory": "systemd",
+    "difficulty": "junior",
+    "expected_concepts": ["journalctl", "systemctl status", "exit code", "unit file", "permissions"],
+    "ideal_answer": "First I'd read the systemctl status output carefully — it usually shows the last few log lines and the exit code. Then I'd run 'journalctl -u <service> -n 100 --no-pager' or 'journalctl -xe' for the fuller log history around the failure. I'd also check the unit file for misconfigured paths, and verify file permissions and that any dependent service (like a database) is actually running.",
+    "key_points": ["read exit code in systemctl status", "journalctl -u <service> for full logs", "check unit file config and permissions", "verify dependencies are up"],
+    "follow_up_questions": ["What does exit code 203 typically mean?", "How would you make a service auto-restart on failure?"],
+    "common_mistakes": ["Only looking at 'systemctl status' and stopping there without checking journalctl", "Restarting the service repeatedly without reading the logs first"]
+  },
+  {
+    "question": "How do you check disk usage and find what's filling up a disk?",
+    "category": "linux",
+    "subcategory": "disks",
+    "difficulty": "junior",
+    "expected_concepts": ["df -h", "du -sh", "inodes", "log rotation"],
+    "ideal_answer": "I'd start with 'df -h' to see which filesystem/partition is full. Then I'd use 'du -sh /*' or 'du -sh /var/*' narrowing down directory by directory to find the largest consumer — often it's logs under /var/log. I'd also check inode usage with 'df -i' since a full disk isn't always about size; sometimes it's millions of small files exhausting inodes.",
+    "key_points": ["df -h for overall usage", "du -sh to drill down into directories", "check inodes with df -i, not just space", "logs under /var/log are a common culprit"],
+    "follow_up_questions": ["What would you do if the disk is full because of a growing log file that's still being written to?", "How would you set up log rotation to prevent this?"],
+    "common_mistakes": ["Running du -sh / directly without narrowing down, which is slow and unhelpful", "Forgetting inode exhaustion as a possible cause"]
+  }
+]

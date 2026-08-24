@@ -1,0 +1,68 @@
+[
+  {
+    "question": "Why do you want to work in DevOps / SRE specifically?",
+    "category": "behavioral",
+    "subcategory": "motivation",
+    "difficulty": "junior",
+    "expected_concepts": ["genuine specific reason", "connection to reliability/automation interest", "not generic"],
+    "ideal_answer": "I'm drawn to the mix of building things and keeping them running reliably — I like that the job isn't just writing code once, it's making sure systems keep working under real, messy production conditions. I especially enjoy automation: turning a manual, error-prone process into something reliable and repeatable feels like a concrete, measurable improvement.",
+    "key_points": ["give a genuine, specific reason, not a generic one", "connect it to something you've actually experienced or enjoyed", "show understanding that the role is about reliability plus building"],
+    "follow_up_questions": ["What part of DevOps work do you find least interesting, and how do you push through it?", "What got you first interested in this field?"],
+    "common_mistakes": ["Giving a generic answer that could apply to any role ('I like technology')", "Not being able to back up the motivation with any concrete example"]
+  },
+  {
+    "question": "Tell me about a time you had to learn a new tool or technology quickly under time pressure.",
+    "category": "behavioral",
+    "subcategory": "adaptability",
+    "difficulty": "junior",
+    "expected_concepts": ["structured learning approach", "hands-on practice", "asked for help when stuck", "delivered despite the gap"],
+    "ideal_answer": "I focused on the specific parts of the tool I actually needed rather than trying to learn everything, working through the official docs and a small hands-on test case first. When I got stuck I asked a teammate who'd used it before instead of spending hours alone on something they could answer in five minutes. That let me deliver the actual task on time even though I started with no experience in that tool.",
+    "key_points": ["scope learning to what's actually needed, not everything", "learn hands-on, not just by reading", "ask for help instead of struggling alone under time pressure", "still deliver the actual outcome despite the learning curve"],
+    "follow_up_questions": ["What tool was it, and what was the actual task?", "How do you decide when to ask for help versus keep trying yourself?"],
+    "common_mistakes": ["Trying to become an expert in the whole tool before starting the actual task", "Not asking for help and missing the deadline as a result"]
+  },
+  {
+    "question": "Describe a time you had to work under significant pressure or a tight deadline. How did you handle it?",
+    "category": "behavioral",
+    "subcategory": "handling_pressure",
+    "difficulty": "junior",
+    "expected_concepts": ["stayed organized/prioritized", "communicated status", "didn't sacrifice critical quality/safety", "specific outcome"],
+    "ideal_answer": "I broke the work into the smallest set of things that actually had to happen to hit the deadline, and cut or deferred anything non-essential rather than trying to do everything at full scope. I kept whoever was waiting on it updated on progress instead of going quiet, and I made sure not to skip the safety-critical steps — like testing a deploy — just to save time, since a rushed mistake would cost more time than it saved.",
+    "key_points": ["scope down to what's essential under the deadline", "communicate progress instead of disappearing under pressure", "don't skip safety-critical steps just to save time", "describe a specific, real outcome"],
+    "follow_up_questions": ["What did you decide to cut or defer in that situation?", "Did you make any mistakes under that pressure, and how did you catch them?"],
+    "common_mistakes": ["Cutting corners on testing or safety checks just to hit the deadline", "Giving a vague answer with no specific situation or outcome"]
+  },
+  {
+    "question": "Tell me about a time you received critical feedback on your work. How did you respond?",
+    "category": "behavioral",
+    "subcategory": "receiving_feedback",
+    "difficulty": "junior",
+    "expected_concepts": ["listened without getting defensive", "asked clarifying questions", "made a concrete change", "didn't take it personally"],
+    "ideal_answer": "I made a point to actually listen and understand the feedback fully before reacting, asking a clarifying question if I wasn't sure exactly what needed to change, instead of getting defensive. I tried not to take it personally — the feedback was about the work, not about me — and made a concrete change afterward so the feedback visibly led to something different next time.",
+    "key_points": ["listen fully before responding, avoid getting defensive", "ask clarifying questions if the feedback is unclear", "separate feedback on the work from feedback on yourself", "make a visible, concrete change afterward"],
+    "follow_up_questions": ["What was the feedback about, specifically?", "Have you had to apply that same lesson again since then?"],
+    "common_mistakes": ["Getting visibly defensive or arguing instead of listening first", "Agreeing in the moment but not actually changing anything afterward"]
+  },
+  {
+    "question": "Describe a situation where you had incomplete information but still had to make a decision.",
+    "category": "behavioral",
+    "subcategory": "decision_making",
+    "difficulty": "junior",
+    "expected_concepts": ["gathered what info was available quickly", "made a reasoned call, not a guess", "communicated the assumption/risk", "willing to adjust if wrong"],
+    "ideal_answer": "I gathered the information that was actually available quickly rather than waiting for perfect data that wasn't coming, made a reasoned decision based on the best available evidence, and was explicit about the assumption I was making and the risk if I was wrong. I stayed ready to adjust quickly if new information showed the decision was off, rather than being stubborn about it.",
+    "key_points": ["gather available information quickly rather than waiting for perfect data", "make a reasoned decision, not a guess, and state the reasoning", "be explicit about assumptions and risk", "stay willing to adjust if new information appears"],
+    "follow_up_questions": ["What was the decision, and how did it turn out?", "How do you know when you have 'enough' information to decide versus needing to wait?"],
+    "common_mistakes": ["Freezing and waiting for complete information that never comes", "Making the call but not communicating the risk/assumption behind it"]
+  },
+  {
+    "question": "Tell me about a goal you set for yourself professionally and how you worked toward it.",
+    "category": "behavioral",
+    "subcategory": "self_management",
+    "difficulty": "junior",
+    "expected_concepts": ["specific concrete goal", "concrete steps taken", "measurable progress/outcome", "honest about obstacles"],
+    "ideal_answer": "I set a specific, concrete goal rather than something vague like 'get better at DevOps' — for example, getting comfortable enough with a specific tool or practice to use it independently on a real task. I broke it into concrete steps, like a small project or a certification track, tracked progress against it, and was honest with myself about the obstacles that slowed me down rather than pretending it went perfectly.",
+    "key_points": ["pick a specific, concrete goal, not a vague one", "break it into concrete, trackable steps", "describe measurable progress or outcome", "be honest about obstacles rather than a too-perfect story"],
+    "follow_up_questions": ["What was the goal specifically, and did you reach it?", "What got in the way, and how did you deal with that?"],
+    "common_mistakes": ["Describing a vague goal with no concrete steps or measure of progress", "Telling an unrealistically smooth story with no obstacles at all"]
+  }
+]

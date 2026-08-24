@@ -1,0 +1,46 @@
+[
+  {
+    "question": "How would you troubleshoot a Kubernetes pod that keeps restarting?",
+    "category": "kubernetes",
+    "subcategory": "troubleshooting",
+    "difficulty": "junior",
+    "expected_concepts": ["kubectl describe pod", "kubectl logs --previous", "events", "OOMKilled", "CrashLoopBackOff", "liveness/readiness probes"],
+    "ideal_answer": "I'd start with 'kubectl describe pod <name>' to see the Events section and the last termination reason. Then I'd check 'kubectl logs <pod>' and 'kubectl logs <pod> --previous' to see the logs from before the crash. Common causes are OOMKilled (hitting memory limits), a misconfigured liveness probe killing a healthy container, or the application itself crashing on startup due to bad config or a missing dependency.",
+    "key_points": ["kubectl describe pod for events/termination reason", "kubectl logs --previous for the crashed container's logs", "check for OOMKilled vs probe failure vs app crash", "review resource limits and probe configuration"],
+    "follow_up_questions": ["What's the difference between a liveness probe and a readiness probe?", "How would you tell if a pod is being killed due to a memory limit versus an application bug?"],
+    "common_mistakes": ["Restarting the pod immediately instead of collecting evidence first", "Not checking --previous logs after the container has already restarted"]
+  },
+  {
+    "question": "What's the difference between a Deployment and a StatefulSet?",
+    "category": "kubernetes",
+    "subcategory": "workloads",
+    "difficulty": "junior",
+    "expected_concepts": ["stateless", "stateful", "stable network identity", "persistent volume per pod", "ordered scaling"],
+    "ideal_answer": "A Deployment manages stateless, interchangeable pods — any pod can be replaced by another identical one, and pod names are random. A StatefulSet is for stateful workloads like databases: each pod gets a stable, predictable name and network identity, and its own persistent volume that stays attached even if the pod is rescheduled. StatefulSets also scale up/down and roll out updates in order, one pod at a time.",
+    "key_points": ["Deployment = stateless, interchangeable pods", "StatefulSet = stable identity + per-pod persistent storage", "StatefulSet scales/updates in strict order"],
+    "follow_up_questions": ["Why would you use a Headless Service with a StatefulSet?", "What happens to the PersistentVolumeClaim when a StatefulSet pod is deleted?"],
+    "common_mistakes": ["Using a Deployment for a database that needs stable storage per instance", "Not knowing StatefulSet pods keep their PVC even after being deleted and recreated"]
+  },
+  {
+    "question": "What are Kubernetes resource requests and limits, and why do they matter?",
+    "category": "kubernetes",
+    "subcategory": "resources",
+    "difficulty": "junior",
+    "expected_concepts": ["requests", "limits", "scheduling", "OOMKilled", "CPU throttling", "QoS class"],
+    "ideal_answer": "Requests tell the scheduler how much CPU/memory a pod needs to be placed on a node — the scheduler won't put a pod on a node that can't satisfy its requests. Limits cap how much a container can actually use; exceeding the memory limit causes the container to be OOMKilled, while exceeding the CPU limit causes throttling rather than a kill. Setting these properly also determines the pod's QoS class, which affects eviction priority under node pressure.",
+    "key_points": ["requests affect scheduling decisions", "memory limit exceeded -> OOMKilled", "CPU limit exceeded -> throttled, not killed", "requests/limits determine QoS class and eviction order"],
+    "follow_up_questions": ["What QoS class does a pod get if requests equal limits for all containers?", "How would you decide what values to set for requests and limits?"],
+    "common_mistakes": ["Confusing what happens on CPU limit breach (throttling) with memory limit breach (OOMKill)", "Not setting requests at all, which can lead to unpredictable scheduling"]
+  },
+  {
+    "question": "What is the role of Ingress in a Kubernetes cluster?",
+    "category": "kubernetes",
+    "subcategory": "networking",
+    "difficulty": "junior",
+    "expected_concepts": ["Ingress", "Ingress controller", "routing rules", "TLS termination", "vs LoadBalancer service"],
+    "ideal_answer": "Ingress is an API object that defines HTTP/HTTPS routing rules — like host-based or path-based routing to different Services — from outside the cluster. It requires an Ingress controller (like NGINX or ALB Ingress Controller) actually running in the cluster to implement those rules. Compared to exposing every Service as its own LoadBalancer, Ingress lets you consolidate routing and TLS termination behind a single entry point.",
+    "key_points": ["Ingress defines routing rules, doesn't work without a controller", "supports host/path-based routing and TLS termination", "avoids needing one LoadBalancer per service"],
+    "follow_up_questions": ["What happens if you create an Ingress resource but no Ingress controller is installed?", "How would you route traffic to two different services based on URL path?"],
+    "common_mistakes": ["Not knowing an Ingress controller must be installed separately", "Confusing Ingress with a Service of type LoadBalancer"]
+  }
+]

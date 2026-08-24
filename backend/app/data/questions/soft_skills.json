@@ -1,0 +1,178 @@
+[
+  {
+    "question": "How do you explain a technical issue to a non-technical stakeholder?",
+    "category": "soft_skills",
+    "subcategory": "communication",
+    "difficulty": "junior",
+    "expected_concepts": ["avoid jargon", "focus on impact/business terms", "use analogies", "check understanding"],
+    "ideal_answer": "I focus on impact rather than mechanism — instead of explaining exactly what a CrashLoopBackOff is, I'd say 'this part of the system was restarting repeatedly and couldn't serve requests, which is why users saw errors.' I try to use a simple analogy when it helps, and I check afterward that they understood by asking if they have questions rather than assuming the explanation landed.",
+    "key_points": ["translate technical detail into business/user impact", "avoid unnecessary jargon", "use analogies when useful", "confirm understanding instead of assuming it"],
+    "follow_up_questions": ["Give an example of a technical concept you had to explain simply.", "How do you handle it when the stakeholder pushes back on a technical decision they don't fully understand?"],
+    "common_mistakes": ["Over-explaining technical internals the audience doesn't need", "Not checking whether the explanation actually landed"]
+  },
+  {
+    "question": "Describe a time you had to give an update on a project that was behind schedule or going badly.",
+    "category": "soft_skills",
+    "subcategory": "communication",
+    "difficulty": "junior",
+    "expected_concepts": ["proactive not reactive", "honest about status", "come with a plan", "no sugarcoating"],
+    "ideal_answer": "I raised the issue as soon as I knew it was a problem rather than waiting until the deadline to explain it. I was direct about what was actually behind and why, but I paired that with a concrete plan — what I was doing about it and a realistic new timeline — instead of just delivering bad news with no path forward.",
+    "key_points": ["surface bad news early, don't wait until the deadline", "be honest and specific about the status", "always pair bad news with a plan or options", "avoid sugarcoating that hides the real risk"],
+    "follow_up_questions": ["How do you decide when something is 'behind enough' to raise proactively?", "How did the stakeholder react, and how did you handle that reaction?"],
+    "common_mistakes": ["Waiting until the last moment to disclose a delay", "Delivering the bad news without any plan for what happens next"]
+  },
+  {
+    "question": "Tell me about a time you worked closely with another team to get something done.",
+    "category": "soft_skills",
+    "subcategory": "teamwork",
+    "difficulty": "junior",
+    "expected_concepts": ["clear ownership/handoffs", "shared goal alignment", "regular check-ins", "flexibility on approach"],
+    "ideal_answer": "I made sure early on that we agreed on the shared goal and who owned which piece, so there wasn't overlap or gaps. I kept a lightweight, regular check-in going rather than only talking when something broke, which meant we caught misunderstandings early. I also stayed flexible about how their team wanted to work rather than insisting on my own process.",
+    "key_points": ["agree on shared goal and ownership boundaries upfront", "keep regular, lightweight communication going", "catch misalignment early instead of at the deadline", "adapt to the other team's way of working"],
+    "follow_up_questions": ["What would you do if the other team's priorities shifted mid-project?", "How do you handle it when ownership boundaries are unclear?"],
+    "common_mistakes": ["Only communicating when something goes wrong", "Assuming shared understanding of the goal without confirming it explicitly"]
+  },
+  {
+    "question": "How do you handle being on a team where someone isn't pulling their weight?",
+    "category": "soft_skills",
+    "subcategory": "teamwork",
+    "difficulty": "junior",
+    "expected_concepts": ["talk to them directly first", "assume good intent/find root cause", "escalate only if needed", "avoid public blame"],
+    "ideal_answer": "I'd talk to them directly and privately first rather than complaining to others or escalating immediately — often there's a reason, like being stuck, unclear on scope, or dealing with something outside work. If it's a skills or workload issue we can solve together, I'd try that first. I'd only escalate to a manager if it's an ongoing pattern that a direct conversation didn't resolve.",
+    "key_points": ["address it directly and privately first", "assume good intent and look for the actual cause", "escalate only after a direct conversation doesn't help", "never resort to public blame or venting to other teammates"],
+    "follow_up_questions": ["What would you do if the direct conversation didn't change anything?", "How do you balance being supportive versus letting a real problem slide?"],
+    "common_mistakes": ["Escalating immediately without a direct conversation first", "Venting about the teammate to others instead of addressing it with them"]
+  },
+  {
+    "question": "Tell me about a time you disagreed with a teammate or lead about a technical decision.",
+    "category": "soft_skills",
+    "subcategory": "conflict_resolution",
+    "difficulty": "junior",
+    "expected_concepts": ["data over opinion", "separate the person from the problem", "disagree and commit", "listen to the other side"],
+    "ideal_answer": "I brought data and specific tradeoffs to the discussion instead of just asserting my preference, and I made sure to actually listen to their reasoning rather than waiting for my turn to talk — sometimes they had context I didn't. If we still disagreed after that, I was fine disagreeing and committing to the team's decision rather than relitigating it afterward, as long as the decision wasn't unsafe.",
+    "key_points": ["argue with data and concrete tradeoffs, not just opinion", "genuinely listen for context you might be missing", "separate the disagreement from the person", "disagree and commit once a decision is made"],
+    "follow_up_questions": ["What would you do if you still strongly disagreed after the decision was made?", "How do you know when a disagreement is worth escalating versus letting go?"],
+    "common_mistakes": ["Making the disagreement personal instead of about the approach", "Continuing to relitigate a decision after agreeing to commit to it"]
+  },
+  {
+    "question": "What would you do if your teammate still disagreed with you after you explained your reasoning?",
+    "category": "soft_skills",
+    "subcategory": "conflict_resolution",
+    "difficulty": "junior",
+    "expected_concepts": ["ask what evidence would change their mind", "involve a neutral third party if stuck", "time-box the debate", "prioritize outcome over winning"],
+    "ideal_answer": "I'd ask what specific evidence or outcome would actually change their mind, since that often reveals whether it's a genuine technical disagreement or something else. If we're still stuck, I'd suggest a small experiment or bring in a neutral third opinion rather than just repeating the same arguments. My goal is the best outcome for the system, not 'winning' the argument.",
+    "key_points": ["ask what would actually change their mind", "use a small experiment or neutral third opinion to break a stalemate", "time-box the debate instead of letting it drag on", "prioritize the best outcome over being right"],
+    "follow_up_questions": ["Can you think of a case where a small experiment settled a disagreement like this?", "How do you keep a long disagreement from affecting the working relationship?"],
+    "common_mistakes": ["Repeating the same argument louder instead of trying a different approach", "Letting an unresolved disagreement damage the working relationship afterward"]
+  },
+  {
+    "question": "Tell me about a time something went wrong that was your responsibility. How did you handle it?",
+    "category": "soft_skills",
+    "subcategory": "ownership",
+    "difficulty": "junior",
+    "expected_concepts": ["own it without excuses", "fix first, explain later", "prevent recurrence", "no blame-shifting"],
+    "ideal_answer": "I owned it directly instead of looking for someone else to blame or making excuses — I said clearly that it was my mistake. My priority was fixing the immediate impact first, then explaining what happened and why. Afterward I put something in place, like a check or a test, so the same mistake couldn't happen again silently.",
+    "key_points": ["own the mistake directly, no excuses or blame-shifting", "fix the immediate impact before explaining", "be transparent about what happened and why", "add a safeguard so it doesn't repeat"],
+    "follow_up_questions": ["What safeguard did you actually put in place afterward?", "How did you communicate the mistake to your manager or team?"],
+    "common_mistakes": ["Downplaying the mistake or shifting blame to someone else", "Fixing it quietly without telling anyone, so the same failure mode stays hidden"]
+  },
+  {
+    "question": "How do you handle a task that's outside your defined responsibilities but clearly needs to get done?",
+    "category": "soft_skills",
+    "subcategory": "ownership",
+    "difficulty": "junior",
+    "expected_concepts": ["step up without waiting to be asked", "flag it if truly blocked", "don't silently ignore gaps", "balance with own priorities"],
+    "ideal_answer": "If it's small and clearly needs doing, I just do it rather than waiting for someone to formally assign it — waiting often means it falls through the cracks. If it's bigger, I'd flag it explicitly so it's visible and not silently ignored, and figure out with my lead how it fits against my other priorities rather than just dropping everything.",
+    "key_points": ["handle small gaps proactively instead of waiting to be asked", "make bigger gaps visible instead of ignoring them", "balance stepping up against existing priorities", "avoid letting things fall through the cracks silently"],
+    "follow_up_questions": ["How do you decide when something is 'small enough' to just handle yourself?", "What do you do if stepping up means missing your own deadlines?"],
+    "common_mistakes": ["Ignoring a gap because 'it's not my job'", "Taking on too much outside scope and missing your actual commitments"]
+  },
+  {
+    "question": "Tell me about a time you had to manage expectations with a stakeholder who wanted something delivered faster than realistic.",
+    "category": "soft_skills",
+    "subcategory": "stakeholder_management",
+    "difficulty": "junior",
+    "expected_concepts": ["explain constraints with reasons", "offer tradeoffs/options", "avoid over-promising", "keep them updated"],
+    "ideal_answer": "Instead of just saying no, I explained the actual constraint — what was driving the timeline — and offered concrete tradeoffs, like a smaller first version sooner versus the full scope later. I made sure not to over-promise just to avoid an uncomfortable conversation, since that damages trust more in the long run, and kept them updated as things progressed instead of going quiet.",
+    "key_points": ["explain the real constraint instead of a flat no", "offer concrete tradeoffs/options, not just a refusal", "never over-promise to avoid short-term discomfort", "keep communication going throughout, not just at milestones"],
+    "follow_up_questions": ["What tradeoff did you actually offer in that situation?", "How do you rebuild trust with a stakeholder after missing an earlier commitment?"],
+    "common_mistakes": ["Over-promising to make the conversation easier, then missing the deadline anyway", "Giving a flat refusal without explaining the reasoning or offering alternatives"]
+  },
+  {
+    "question": "How do you keep a non-technical stakeholder engaged and informed on a long-running technical project?",
+    "category": "soft_skills",
+    "subcategory": "stakeholder_management",
+    "difficulty": "junior",
+    "expected_concepts": ["regular cadence updates", "business-relevant framing", "surface risks early", "avoid overwhelming detail"],
+    "ideal_answer": "I'd set a predictable, lightweight update cadence rather than going quiet for weeks — even a short 'still on track, no blockers' message builds trust. I'd frame updates around business impact and risk rather than implementation detail, and flag risks as soon as they appear instead of waiting until they become real problems.",
+    "key_points": ["set a predictable update cadence, even when there's nothing dramatic to report", "frame updates in business terms, not implementation detail", "surface risks early instead of at the deadline", "avoid burying the stakeholder in unnecessary technical detail"],
+    "follow_up_questions": ["How often do you think is the right cadence for updates, and does it depend on the project?", "What do you do if a stakeholder wants more detail than you think is useful?"],
+    "common_mistakes": ["Going silent for long stretches, which erodes trust even if the work is on track", "Reporting only implementation detail instead of business-relevant status"]
+  },
+  {
+    "question": "Tell me about a time you had to juggle multiple urgent tasks. How did you decide what to work on first?",
+    "category": "soft_skills",
+    "subcategory": "prioritization",
+    "difficulty": "junior",
+    "expected_concepts": ["assess actual impact/urgency", "communicate tradeoffs", "not everything is truly urgent", "ask when unclear"],
+    "ideal_answer": "I evaluated actual impact rather than just how loudly something was being asked for — a production issue affecting users outranks an internal request, even if the internal request came in first. When it wasn't obvious, I asked whoever owned the priorities to help me rank them rather than guessing, and I was transparent about what would slip as a result of my choice.",
+    "key_points": ["prioritize by actual impact, not by who's asking loudest", "ask for help ranking when it's genuinely unclear", "be transparent about what will slip", "recognize not everything labeled 'urgent' actually is"],
+    "follow_up_questions": ["What would you do if two things were genuinely equally urgent?", "How do you communicate to someone that their task got deprioritized?"],
+    "common_mistakes": ["Treating everything as equally urgent instead of actually ranking impact", "Silently deprioritizing something without telling the person who asked"]
+  },
+  {
+    "question": "How do you prioritize between fixing technical debt and shipping new features?",
+    "category": "soft_skills",
+    "subcategory": "prioritization",
+    "difficulty": "junior",
+    "expected_concepts": ["tie debt to concrete risk/cost", "quantify impact when possible", "negotiate dedicated time", "not all debt is equal"],
+    "ideal_answer": "I try to frame technical debt in terms of concrete cost or risk rather than 'we should clean this up' — for example, 'this makes every deploy take 40 minutes' or 'this is the third incident this quarter caused by the same root cause.' That makes it easier to negotiate dedicated time for it against feature work, since it's now a business tradeoff, not just an engineering preference.",
+    "key_points": ["frame debt in terms of concrete cost/risk, not vague cleanliness", "quantify impact when possible (time, incidents, dollars)", "negotiate explicit time for debt rather than hoping it happens organically", "recognize not all debt is equally urgent"],
+    "follow_up_questions": ["Give an example of technical debt you successfully got prioritized.", "How do you handle debt that's real but hard to quantify?"],
+    "common_mistakes": ["Arguing for debt cleanup on principle without connecting it to concrete cost or risk", "Trying to fix everything at once instead of the highest-impact debt first"]
+  },
+  {
+    "question": "Tell me about a time you helped a less experienced teammate get unstuck.",
+    "category": "soft_skills",
+    "subcategory": "mentoring",
+    "difficulty": "junior",
+    "expected_concepts": ["ask questions instead of just giving the answer", "patience", "point to resources", "check back in later"],
+    "ideal_answer": "Instead of just handing them the answer, I asked questions to help them find it themselves — what have you tried, what do the logs say — since that builds their own debugging skill for next time. I pointed them to relevant docs or examples rather than only relying on my own explanation, and checked back in afterward to make sure they actually got unstuck and understood why, not just that the immediate problem went away.",
+    "key_points": ["guide with questions instead of just giving the answer", "point to resources/docs, not just personal explanation", "check back in afterward to confirm real understanding", "build their skill, not just solve the immediate problem"],
+    "follow_up_questions": ["How do you balance teaching someone versus just unblocking them quickly when time is tight?", "What do you do if someone seems to need the same kind of help repeatedly?"],
+    "common_mistakes": ["Just giving the direct answer every time instead of building the person's own skills", "Not following up to confirm the help actually landed"]
+  },
+  {
+    "question": "How would you onboard a new junior engineer joining your team?",
+    "category": "soft_skills",
+    "subcategory": "mentoring",
+    "difficulty": "junior",
+    "expected_concepts": ["structured first tasks", "pairing/shadowing", "safe environment for questions", "gradual increase in ownership"],
+    "ideal_answer": "I'd start them with a small, well-scoped first task so they can get a quick, real win and understand the workflow end to end, rather than throwing them into the most complex system first. I'd pair or shadow with them early on and make it clear that questions are welcome, so they don't sit stuck out of fear of looking inexperienced. Ownership would increase gradually as they build context and confidence.",
+    "key_points": ["start with a small, well-scoped task for an early win", "pair/shadow early rather than leaving them alone immediately", "create a safe environment for questions", "increase ownership gradually as confidence builds"],
+    "follow_up_questions": ["What would a good 'first task' look like for a new hire on your team?", "How do you tell if someone is stuck but afraid to ask for help?"],
+    "common_mistakes": ["Giving a new hire an overly complex first task before they have context", "Making questions feel unwelcome, so people quietly stay stuck"]
+  },
+  {
+    "question": "Tell me about a mistake you made that taught you something important.",
+    "category": "soft_skills",
+    "subcategory": "growth_mindset",
+    "difficulty": "junior",
+    "expected_concepts": ["specific real mistake", "what changed afterward", "no excessive self-blame", "concrete lesson applied since"],
+    "ideal_answer": "I'd describe a specific real mistake rather than a vague or overly safe one, be honest about what caused it, and focus mainly on what I changed afterward — a habit, a check, or a way of working — rather than dwelling on the mistake itself. The key is showing I actually applied the lesson since, not just that I felt bad about it.",
+    "key_points": ["pick a real, specific mistake, not a disguised humblebrag", "be honest about the cause without excessive self-blame", "focus on the concrete change made afterward", "show the lesson has actually been applied since"],
+    "follow_up_questions": ["Have you used that lesson again since then? How?", "How did you communicate the mistake to others at the time?"],
+    "common_mistakes": ["Giving a fake 'weakness' answer like 'I work too hard'", "Describing the mistake but not what actually changed afterward"]
+  },
+  {
+    "question": "How do you keep your technical skills up to date in a fast-moving field like DevOps?",
+    "category": "soft_skills",
+    "subcategory": "growth_mindset",
+    "difficulty": "junior",
+    "expected_concepts": ["hands-on practice not just reading", "specific concrete habits", "learning from incidents/mistakes", "curiosity about the 'why'"],
+    "ideal_answer": "I try to actually build or break things hands-on rather than only reading articles, since that's where the real understanding sticks. I treat incidents and mistakes as learning opportunities and dig into the 'why' behind them instead of just the immediate fix. I also try to have specific, concrete habits — like a small side project or following release notes for tools I use — rather than a vague 'I read blogs sometimes'.",
+    "key_points": ["prioritize hands-on practice over passive reading", "treat incidents/mistakes as deliberate learning opportunities", "dig into the 'why', not just the immediate fix", "have specific, concrete learning habits, not vague ones"],
+    "follow_up_questions": ["What's something specific you learned hands-on recently?", "How do you decide what's worth learning deeply versus just being aware of?"],
+    "common_mistakes": ["Giving a vague answer like 'I read tech blogs' with no specifics", "Only consuming content passively without ever practicing hands-on"]
+  }
+]

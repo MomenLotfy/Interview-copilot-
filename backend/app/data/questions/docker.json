@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What happens when you run 'docker run nginx'?",
+    "category": "docker",
+    "subcategory": "fundamentals",
+    "difficulty": "junior",
+    "expected_concepts": ["image pull", "container creation", "layered filesystem", "process isolation", "port mapping"],
+    "ideal_answer": "Docker checks if the 'nginx' image exists locally; if not, it pulls it from Docker Hub. It then creates a new container from that image — a writable layer on top of the image's read-only layers — and starts the container's main process (nginx) in an isolated namespace with its own filesystem, network, and process tree. Without '-p', the container's port 80 isn't exposed to the host, so it wouldn't be reachable externally.",
+    "key_points": ["pulls image if not present locally", "creates a container = image + writable layer", "process runs isolated (namespaces/cgroups)", "no port mapping without -p flag"],
+    "follow_up_questions": ["What's the difference between an image and a container?", "How would you expose nginx on host port 8080?"],
+    "common_mistakes": ["Not mentioning that ports aren't exposed automatically", "Confusing 'image' and 'container' as the same thing"]
+  },
+  {
+    "question": "What's the difference between the CMD and ENTRYPOINT instructions in a Dockerfile?",
+    "category": "docker",
+    "subcategory": "dockerfile",
+    "difficulty": "junior",
+    "expected_concepts": ["CMD", "ENTRYPOINT", "overridable", "combining both"],
+    "ideal_answer": "CMD sets the default command for the container, but it's easily overridden by arguments passed to 'docker run'. ENTRYPOINT sets the main command that always runs, and any arguments passed to 'docker run' are appended to it instead of replacing it. A common pattern is to combine both: ENTRYPOINT defines the fixed executable, and CMD supplies default arguments that can still be overridden.",
+    "key_points": ["CMD is the default, easily overridden", "ENTRYPOINT is fixed, args get appended", "common pattern: ENTRYPOINT + CMD together for default args"],
+    "follow_up_questions": ["How would you override the ENTRYPOINT at runtime?", "Why might combining both be safer for a production image?"],
+    "common_mistakes": ["Saying CMD and ENTRYPOINT do the same thing", "Not knowing 'docker run image somearg' behaves differently depending on which one is used"]
+  },
+  {
+    "question": "A container keeps exiting immediately after 'docker run' — how do you debug it?",
+    "category": "docker",
+    "subcategory": "troubleshooting",
+    "difficulty": "junior",
+    "expected_concepts": ["docker logs", "exit code", "docker run -it", "entrypoint misconfiguration"],
+    "ideal_answer": "First I'd check 'docker logs <container>' to see what the process printed before exiting, and 'docker ps -a' to see the exit code. Exit code 0 usually means the main process just finished its work and there's nothing keeping it alive (common with a misconfigured CMD). Non-zero codes point to a crash — I'd then run the image interactively with 'docker run -it --entrypoint sh <image>' to poke around and reproduce the issue manually.",
+    "key_points": ["docker logs to see the failure output", "docker ps -a to check the exit code", "run interactively with a shell entrypoint to debug", "exit 0 often means no long-running foreground process"],
+    "follow_up_questions": ["What does it mean if the exit code is 137?", "Why does a container exit if its main process is a background daemon started with '&'?"],
+    "common_mistakes": ["Not checking 'docker logs' first before guessing at the cause", "Not knowing that containers exit when the foreground process (PID 1) exits"]
+  }
+]

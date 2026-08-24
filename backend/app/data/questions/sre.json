@@ -1,0 +1,156 @@
+[
+  {
+    "question": "Tell me about a time you handled a production incident. Walk me through what you did.",
+    "category": "sre",
+    "subcategory": "incident_management",
+    "difficulty": "junior",
+    "expected_concepts": ["detection", "triage/severity", "communication", "mitigation before root cause", "escalation", "timeline"],
+    "ideal_answer": "I focus on stopping the bleeding before finding the root cause. First I confirm the alert is real and assess impact/severity, then I post a short status update so stakeholders know it's being worked. I look for a fast mitigation — rollback, restart, scale up, or feature flag off — rather than debugging deeply while users are affected. Once mitigated, I keep monitoring to confirm recovery, then start the actual root cause investigation with logs and metrics from the incident window.",
+    "key_points": ["confirm impact and severity first", "communicate status early", "mitigate before root-causing", "verify recovery with monitoring", "investigate root cause after stabilizing"],
+    "follow_up_questions": ["How do you decide when to escalate versus handle it yourself?", "What would you do if the obvious mitigation (rollback) wasn't possible?"],
+    "common_mistakes": ["Jumping straight to root-cause debugging while the service is still down", "Not communicating status until the incident is already resolved"]
+  },
+  {
+    "question": "How would you triage an incident when you get paged and don't know what's wrong yet?",
+    "category": "sre",
+    "subcategory": "incident_management",
+    "difficulty": "junior",
+    "expected_concepts": ["dashboards first", "recent changes/deploys", "scope of impact", "severity classification", "acknowledge the page"],
+    "ideal_answer": "I'd acknowledge the page first so others know it's being handled, then check the main dashboards to see which services and how many users are affected. I'd check what changed recently — a deploy, a config change, an infra change — since most incidents correlate with a recent change. Based on impact I'd assign a severity and either mitigate immediately if it's clearly severe, or keep investigating if it's contained.",
+    "key_points": ["acknowledge the page immediately", "check dashboards for scope of impact", "check recent deploys/changes first", "classify severity before deciding next step"],
+    "follow_up_questions": ["What's the first dashboard or metric you'd check?", "How do you handle it if two things changed around the same time?"],
+    "common_mistakes": ["Not checking recent deploys/changes, which cause most incidents", "Spending too long investigating before acknowledging or communicating"]
+  },
+  {
+    "question": "What's the difference between a root cause analysis (RCA) and a postmortem?",
+    "category": "sre",
+    "subcategory": "postmortem_rca",
+    "difficulty": "junior",
+    "expected_concepts": ["RCA = the analysis/finding", "postmortem = the full document and process", "blameless", "action items"],
+    "ideal_answer": "RCA is the actual investigation — figuring out the technical chain of events that led to the failure. A postmortem is the broader document and process built around that: timeline, impact, RCA, what went well, what didn't, and concrete action items with owners. Postmortems should be blameless — the goal is fixing the system, not blaming a person — since blame just makes people hide information next time.",
+    "key_points": ["RCA is the technical 'why it happened'", "postmortem is the full timeline + action items document", "blameless culture is essential", "action items need owners and follow-through"],
+    "follow_up_questions": ["Why does 'blameless' matter for getting good incident data?", "What makes a good action item versus a vague one?"],
+    "common_mistakes": ["Treating the postmortem as just paperwork instead of driving real fixes", "Writing action items with no owner or deadline, so they never get done"]
+  },
+  {
+    "question": "Describe a postmortem you were part of. What was the outcome?",
+    "category": "sre",
+    "subcategory": "postmortem_rca",
+    "difficulty": "junior",
+    "expected_concepts": ["timeline reconstruction", "contributing factors (plural)", "concrete action items", "follow-through"],
+    "ideal_answer": "I'd walk through reconstructing the timeline from logs and alerts, identifying not just one root cause but the contributing factors — usually an incident has several things that had to line up. The output would be a short list of concrete action items, each with an owner, like adding a missing alert or fixing a race condition, and I'd follow up later to confirm they actually got done rather than just written down.",
+    "key_points": ["reconstruct timeline from logs/alerts", "look for multiple contributing factors, not one root cause", "produce owned, trackable action items", "follow up to confirm items were completed"],
+    "follow_up_questions": ["How do you avoid a postmortem turning into blaming a person?", "What do you do if an action item keeps getting deprioritized?"],
+    "common_mistakes": ["Stopping at the first plausible cause instead of looking for contributing factors", "Not tracking whether action items actually got implemented"]
+  },
+  {
+    "question": "What is an error budget and how would you use one?",
+    "category": "sre",
+    "subcategory": "error_budget",
+    "difficulty": "junior",
+    "expected_concepts": ["SLO", "1 - SLO = allowed unreliability", "spent budget slows releases", "balances reliability vs velocity"],
+    "ideal_answer": "If your SLO is 99.9% availability, your error budget is the remaining 0.1% — the amount of unreliability you're allowed before you're breaking your promise to users. It's a tool to balance reliability against shipping speed: as long as you have budget left, teams can keep releasing features. Once the budget is spent, the team should slow down and prioritize reliability work over new features until it recovers.",
+    "key_points": ["error budget = 1 - SLO", "gives a data-driven way to decide 'can we ship or not'", "spent budget means prioritize reliability over features", "aligns dev and ops incentives"],
+    "follow_up_questions": ["What would you do if a team keeps burning through its error budget every month?", "How is error budget different from just tracking uptime?"],
+    "common_mistakes": ["Treating error budget as a punishment instead of a shared decision-making tool", "Not tying it to a concrete SLO, so there's nothing to measure against"]
+  },
+  {
+    "question": "How would you decide what error budget policy to enforce when the budget is exhausted?",
+    "category": "sre",
+    "subcategory": "error_budget",
+    "difficulty": "junior",
+    "expected_concepts": ["freeze non-critical releases", "prioritize reliability fixes", "team agreement upfront", "exceptions for critical fixes"],
+    "ideal_answer": "The policy should be agreed on before the budget runs out, not improvised during a crisis. A common approach is freezing non-essential feature releases and reprioritizing the team's work toward reliability fixes until the budget recovers, while still allowing urgent security or bug fixes through. The key is that it's a pre-agreed, predictable rule, not a one-off argument every time it happens.",
+    "key_points": ["agree on the policy before it's needed", "freeze non-critical releases when budget is spent", "still allow critical/security fixes", "predictable and consistent, not ad-hoc"],
+    "follow_up_questions": ["Who should own the decision to freeze releases — SRE, the team lead, or product?", "How often would you review whether the SLO itself is set correctly?"],
+    "common_mistakes": ["Making the freeze decision emotionally in the moment instead of following an agreed policy", "Setting an SLO so loose that the error budget never actually constrains anything"]
+  },
+  {
+    "question": "What's the difference between SLI, SLO, and SLA?",
+    "category": "sre",
+    "subcategory": "sli_slo_sla",
+    "difficulty": "junior",
+    "expected_concepts": ["SLI = measured metric", "SLO = internal target", "SLA = external contractual commitment with consequences"],
+    "ideal_answer": "An SLI is the actual measured metric, like request latency or success rate. An SLO is the internal target you set for that metric, like 'p99 latency under 300ms' or '99.9% success rate'. An SLA is a step further — a contractual commitment to a customer, usually with financial or contractual consequences if you miss it. SLOs are usually stricter than SLAs, so you get warned internally before you'd actually breach a customer-facing SLA.",
+    "key_points": ["SLI = the raw measurement", "SLO = internal target for that measurement", "SLA = external, contractual, has consequences", "SLO is usually tighter than SLA to give a safety margin"],
+    "follow_up_questions": ["Give an example of a good SLI for an API service.", "Why would you set your SLO stricter than your SLA?"],
+    "common_mistakes": ["Using the terms interchangeably in an interview, which signals a shaky understanding", "Picking an SLI that's easy to measure but doesn't reflect actual user experience"]
+  },
+  {
+    "question": "How would you choose a good SLI for a checkout API?",
+    "category": "sre",
+    "subcategory": "sli_slo_sla",
+    "difficulty": "junior",
+    "expected_concepts": ["user-facing metric", "success rate", "latency percentile (p99 not average)", "avoid vanity metrics"],
+    "ideal_answer": "I'd pick something that reflects what the user actually experiences, like the success rate of checkout requests and the p99 latency, not the average — averages hide the slow outliers that frustrate real users. I'd avoid vanity metrics like server CPU usage, since that doesn't directly tell you whether checkout is working for customers.",
+    "key_points": ["measure what the user experiences, not internal server stats", "use percentiles (p99) instead of averages for latency", "success rate is usually a strong core SLI for critical flows"],
+    "follow_up_questions": ["Why is p99 latency more useful than average latency here?", "Would you also track a business metric like completed orders? Why or why not?"],
+    "common_mistakes": ["Using average latency, which hides slow-outlier experiences", "Picking infrastructure metrics (CPU, memory) as the primary SLI instead of user-facing ones"]
+  },
+  {
+    "question": "Have you ever been on-call? What's your approach to handling an on-call rotation?",
+    "category": "sre",
+    "subcategory": "on_call",
+    "difficulty": "junior",
+    "expected_concepts": ["runbooks", "acknowledge quickly", "escalate when stuck", "handoff notes", "avoid alert fatigue"],
+    "ideal_answer": "My approach is to acknowledge pages quickly so the team knows it's being handled, follow the runbook if one exists rather than improvising from scratch, and escalate early if I'm stuck rather than burning 30 minutes alone on something time-sensitive. At the end of a shift I'd leave clear handoff notes about anything still in progress or worth watching, so the next person isn't starting cold.",
+    "key_points": ["acknowledge pages promptly", "use runbooks instead of improvising", "escalate early when stuck, don't struggle alone", "leave clear handoff notes at shift end"],
+    "follow_up_questions": ["What would you do if you got paged for something with no runbook?", "How do you avoid burnout during a rough on-call week?"],
+    "common_mistakes": ["Trying to solve everything solo instead of escalating a time-sensitive issue", "Not documenting what happened, leaving the next on-call person with no context"]
+  },
+  {
+    "question": "How would you reduce alert fatigue for an on-call team?",
+    "category": "sre",
+    "subcategory": "on_call",
+    "difficulty": "junior",
+    "expected_concepts": ["actionable alerts only", "tune thresholds", "alert on symptoms not causes", "regular alert review"],
+    "ideal_answer": "I'd make sure every alert is actionable — if an alert fires and there's nothing a human needs to do about it, it shouldn't page anyone; it should just be a dashboard or a low-priority notification. I'd also alert on symptoms that affect users, like error rate or latency, rather than every internal cause, and periodically review which alerts fired and whether they were useful, removing or retuning the noisy ones.",
+    "key_points": ["every page should require human action", "alert on user-facing symptoms, not every internal signal", "regularly review and prune noisy alerts", "tune thresholds instead of leaving defaults"],
+    "follow_up_questions": ["How would you tell the difference between a 'symptom' alert and a 'cause' alert?", "What would you do about an alert that's noisy but occasionally catches something real?"],
+    "common_mistakes": ["Alerting on every internal metric instead of user-facing symptoms", "Never revisiting old alerts, so noise just accumulates over time"]
+  },
+  {
+    "question": "What is toil, and why does reducing it matter for an SRE team?",
+    "category": "sre",
+    "subcategory": "toil_reduction",
+    "difficulty": "junior",
+    "expected_concepts": ["manual", "repetitive", "automatable", "no lasting value", "scales linearly with growth"],
+    "ideal_answer": "Toil is manual, repetitive operational work that's automatable, has no lasting engineering value, and tends to scale linearly with the system — meaning the more you grow, the more toil you get unless you automate it. It matters because time spent on toil is time not spent on actual engineering improvements, and over time it burns out the team and caps how much the system can scale without adding headcount.",
+    "key_points": ["toil = manual, repetitive, automatable, no lasting value", "scales with system growth if left unautomated", "reduces time available for real engineering work", "contributes to burnout if left unchecked"],
+    "follow_up_questions": ["Give an example of toil you've seen or done yourself.", "How would you convince a team to invest time in automating toil instead of shipping features?"],
+    "common_mistakes": ["Confusing toil with any operational work, even work that has real engineering value", "Not tracking toil, so it's invisible until the team is already overloaded"]
+  },
+  {
+    "question": "Give an example of a task you'd automate to reduce toil, and how you'd approach it.",
+    "category": "sre",
+    "subcategory": "toil_reduction",
+    "difficulty": "junior",
+    "expected_concepts": ["identify repeated manual task", "script/automate it", "measure time saved", "start small"],
+    "ideal_answer": "A common one is manually restarting a service or clearing a queue when a known, harmless alert fires. I'd first confirm it's genuinely safe to automate — not masking a real underlying bug — then write a small script or runbook automation that does the fix and logs that it happened, so there's still visibility. I'd start with the highest-frequency, lowest-risk task first rather than trying to automate everything at once.",
+    "key_points": ["confirm the manual fix is actually safe to automate first", "start with high-frequency, low-risk tasks", "keep logging/visibility so automation isn't a black box", "measure the toil time actually saved"],
+    "follow_up_questions": ["How would you make sure automating a fix doesn't hide a deeper bug?", "How do you prioritize which toil to automate first?"],
+    "common_mistakes": ["Automating a symptom fix without addressing or even noticing the underlying bug", "Trying to build a fully general automation framework before automating anything real"]
+  },
+  {
+    "question": "How would you approach capacity planning for a service before a known high-traffic event?",
+    "category": "sre",
+    "subcategory": "capacity_planning",
+    "difficulty": "junior",
+    "expected_concepts": ["historical traffic data", "load testing", "headroom/margin", "auto scaling limits", "dependency capacity too"],
+    "ideal_answer": "I'd look at historical traffic data from similar past events to estimate expected load, then run a load test that simulates that traffic against a staging or scaled-down environment to find the actual breaking point. I'd make sure there's meaningful headroom above the estimate, check that auto scaling limits and quotas are raised if needed, and don't forget downstream dependencies — the service might scale fine but a database or third-party API it depends on might not.",
+    "key_points": ["use historical data to estimate expected load", "load test to find the real breaking point", "leave headroom above the estimate", "check downstream dependencies, not just the service itself"],
+    "follow_up_questions": ["What would you do if load testing revealed a bottleneck two days before the event?", "How do you account for traffic patterns that don't match any past event?"],
+    "common_mistakes": ["Only checking the service's own scaling and forgetting its downstream dependencies", "Skipping load testing and relying purely on estimates"]
+  },
+  {
+    "question": "What's the difference between vertical and horizontal scaling, and when would you choose each?",
+    "category": "sre",
+    "subcategory": "capacity_planning",
+    "difficulty": "junior",
+    "expected_concepts": ["vertical = bigger machine", "horizontal = more machines", "statelessness requirement for horizontal", "cost and limits"],
+    "ideal_answer": "Vertical scaling means giving a single instance more CPU or memory — it's simple but has a hard ceiling and usually requires downtime to resize. Horizontal scaling means adding more instances behind a load balancer, which scales further and can often be done without downtime, but it requires the application to be mostly stateless so any instance can handle any request. I'd choose horizontal scaling by default for anything expecting real growth, and reserve vertical scaling for quick, temporary fixes or genuinely stateful components that are hard to distribute.",
+    "key_points": ["vertical = bigger single instance, has a ceiling", "horizontal = more instances, needs statelessness", "horizontal generally scales further and more resiliently", "vertical is faster for a quick short-term fix"],
+    "follow_up_questions": ["What makes an application 'stateless enough' to scale horizontally?", "What are the cost tradeoffs between the two approaches?"],
+    "common_mistakes": ["Choosing horizontal scaling for a stateful service without addressing session/state handling first", "Not recognizing that vertical scaling has a hard physical ceiling"]
+  }
+]

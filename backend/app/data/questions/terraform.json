@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What is Terraform state and why is it important?",
+    "category": "terraform",
+    "subcategory": "state_management",
+    "difficulty": "junior",
+    "expected_concepts": ["state file", "resource mapping", "remote backend", "state locking", "drift"],
+    "ideal_answer": "Terraform state is a file (terraform.tfstate) that maps the resources defined in your configuration to the real-world infrastructure Terraform created, tracking metadata and current attribute values. It's important because Terraform uses it to calculate the diff between desired and actual infrastructure on every plan/apply. In a team, it should live in a remote backend (like S3 with DynamoDB locking) instead of locally, so multiple people don't apply changes with conflicting or stale state.",
+    "key_points": ["state maps config to real infrastructure", "used to compute plan diffs", "should be stored remotely with locking for team use", "local state risks conflicts and drift"],
+    "follow_up_questions": ["What happens if the state file gets out of sync with real infrastructure?", "Why do you need state locking, specifically?"],
+    "common_mistakes": ["Keeping state as a local file in a team setting", "Not knowing state locking prevents concurrent applies from corrupting state"]
+  },
+  {
+    "question": "What is the difference between a Terraform module's input variables and outputs?",
+    "category": "terraform",
+    "subcategory": "modules",
+    "difficulty": "junior",
+    "expected_concepts": ["variables", "outputs", "module reuse", "parameterization"],
+    "ideal_answer": "Input variables let you parameterize a module — the same module can create different resources depending on values passed in, like environment name or instance size. Outputs expose values from inside the module (like a created resource's ID or ARN) so the calling configuration, or other modules, can reference them. Together they let you write a module once and reuse it across environments while passing data in and out cleanly.",
+    "key_points": ["variables = inputs that parameterize the module", "outputs = values exposed for the caller to use", "enables reusability across environments"],
+    "follow_up_questions": ["How would you reference an output from one module as an input to another?", "What's a good use case for a default value on a variable?"],
+    "common_mistakes": ["Not knowing outputs are how you pass data between modules", "Hardcoding values instead of using variables, defeating the purpose of a reusable module"]
+  },
+  {
+    "question": "What does 'terraform plan' do, and why should you always review it before applying?",
+    "category": "terraform",
+    "subcategory": "workflow",
+    "difficulty": "junior",
+    "expected_concepts": ["plan", "diff", "apply", "destructive changes", "drift detection"],
+    "ideal_answer": "'terraform plan' compares the current state against the desired configuration and shows exactly what will be created, changed, or destroyed, without making any real changes. Reviewing it before 'apply' is critical because some changes are destructive — for example, changing an attribute that forces resource replacement could delete and recreate a production database. Plan is also how you catch unintended drift or a typo in the configuration before it hits real infrastructure.",
+    "key_points": ["plan shows create/change/destroy diff without applying", "catches destructive changes before they happen", "helps detect drift and config mistakes early"],
+    "follow_up_questions": ["What does it mean when a plan shows a resource will be 'replaced' instead of 'updated in place'?", "How would you safely apply Terraform changes in a CI/CD pipeline?"],
+    "common_mistakes": ["Running 'terraform apply' directly without reviewing the plan output first", "Not recognizing when a change will force resource replacement (destroy + recreate)"]
+  }
+]

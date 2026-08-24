@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What's the difference between Continuous Delivery and Continuous Deployment?",
+    "category": "cicd",
+    "subcategory": "concepts",
+    "difficulty": "junior",
+    "expected_concepts": ["continuous delivery", "continuous deployment", "manual approval", "automated release"],
+    "ideal_answer": "Continuous Delivery means every change that passes the pipeline is automatically built, tested, and packaged into a release-ready state, but a human still manually approves the final deployment to production. Continuous Deployment goes one step further — if the pipeline passes, the change is automatically deployed to production with no manual gate at all.",
+    "key_points": ["Continuous Delivery = release-ready, manual approval to deploy", "Continuous Deployment = fully automated to production", "both require a reliable automated test suite as a prerequisite"],
+    "follow_up_questions": ["Why might a team choose Continuous Delivery over Continuous Deployment?", "What would you need in place before trusting a pipeline to auto-deploy to production?"],
+    "common_mistakes": ["Using the two terms interchangeably", "Not mentioning that both rely on strong automated testing as a prerequisite"]
+  },
+  {
+    "question": "How would you design a pipeline to safely roll back a bad deployment?",
+    "category": "cicd",
+    "subcategory": "rollback",
+    "difficulty": "junior",
+    "expected_concepts": ["rollback strategy", "versioned artifacts", "blue-green", "canary", "automated health checks"],
+    "ideal_answer": "I'd make sure every deployment is a versioned, immutable artifact (like a tagged Docker image), so rolling back just means redeploying the previous known-good version rather than trying to manually undo changes. I'd add automated health checks right after deployment that can trigger an automatic rollback if error rates or latency spike, and ideally use a strategy like blue-green or canary so bad releases only affect a small slice of traffic before being caught.",
+    "key_points": ["versioned, immutable artifacts make rollback = redeploy previous version", "automated post-deploy health checks", "blue-green or canary to limit blast radius"],
+    "follow_up_questions": ["What metrics would you monitor immediately after a deployment to decide whether to roll back?", "How is a canary deployment different from a blue-green deployment?"],
+    "common_mistakes": ["Assuming rollback means manually reverting code changes instead of redeploying a previous artifact", "Not considering database migrations, which can make rollback much harder than just redeploying code"]
+  },
+  {
+    "question": "What are pipeline artifacts, and why do you separate build and deploy stages?",
+    "category": "cicd",
+    "subcategory": "pipelines",
+    "difficulty": "junior",
+    "expected_concepts": ["build artifact", "artifact repository", "build once deploy many", "environment promotion"],
+    "ideal_answer": "An artifact is the packaged output of the build stage — a compiled binary, Docker image, or archive — stored in an artifact repository so it can be reused. You separate build and deploy so you 'build once, deploy many times': the exact same tested artifact gets promoted through dev, staging, and production, instead of rebuilding (and risking inconsistency) at each stage.",
+    "key_points": ["artifact = packaged, versioned build output", "build once, promote the same artifact through environments", "avoids inconsistency between what was tested and what's deployed"],
+    "follow_up_questions": ["What could go wrong if you rebuild the application separately for each environment instead of promoting one artifact?", "Where would you store build artifacts in a typical setup?"],
+    "common_mistakes": ["Rebuilding the application at every stage instead of promoting a single artifact", "Not versioning artifacts, making it hard to know exactly what's running in production"]
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What's the difference between SAST and DAST?",
+    "category": "devsecops",
+    "subcategory": "application_security",
+    "difficulty": "junior",
+    "expected_concepts": ["SAST", "DAST", "static analysis", "dynamic testing", "pipeline stage"],
+    "ideal_answer": "SAST (Static Application Security Testing) analyzes source code without running it, catching issues like SQL injection patterns or insecure functions early — typically run at build/PR time. DAST (Dynamic Application Security Testing) tests a running application from the outside, simulating real attacks against a deployed instance, so it can catch runtime and configuration issues that static analysis of the code alone would miss.",
+    "key_points": ["SAST scans source code statically, early in the pipeline", "DAST tests a running application from the outside", "they're complementary, not interchangeable"],
+    "follow_up_questions": ["Where in a CI/CD pipeline would you place a SAST scan versus a DAST scan?", "What kind of vulnerability would DAST catch that SAST would likely miss?"],
+    "common_mistakes": ["Treating SAST and DAST as redundant instead of complementary", "Not knowing DAST requires a running application to test against"]
+  },
+  {
+    "question": "How would you prevent secrets from ever being committed to a Git repository in the first place?",
+    "category": "devsecops",
+    "subcategory": "secrets_management",
+    "difficulty": "junior",
+    "expected_concepts": ["pre-commit hooks", "gitleaks", "secret scanning in CI", "secrets manager", ".gitignore"],
+    "ideal_answer": "I'd add a pre-commit hook using a tool like gitleaks or detect-secrets that scans staged changes for secret patterns before the commit is even created, so it's caught locally. On top of that, I'd run the same scan in CI as a safety net for anyone who bypasses the local hook, and make sure actual secrets are never meant to live in code at all — they should come from a secrets manager (like AWS Secrets Manager or Vault) or environment variables injected at deploy time.",
+    "key_points": ["pre-commit hooks with gitleaks/detect-secrets to catch it before commit", "CI-level secret scanning as a second safety net", "secrets should live in a secrets manager, not in code, as the root fix"],
+    "follow_up_questions": ["What would you do if a secret scanner flags a false positive during a deployment?", "How does this differ from what you'd do after a secret has already been committed?"],
+    "common_mistakes": ["Relying only on .gitignore, which does nothing once a file is already tracked", "Only scanning in CI without a local pre-commit check, so bad commits still enter history"]
+  },
+  {
+    "question": "What is container image scanning, and why is it important?",
+    "category": "devsecops",
+    "subcategory": "container_security",
+    "difficulty": "junior",
+    "expected_concepts": ["Trivy", "vulnerability database", "base image", "supply chain", "pipeline gate"],
+    "ideal_answer": "Container image scanning (with tools like Trivy) inspects an image's layers and installed packages against known vulnerability databases (CVEs), flagging outdated or vulnerable dependencies before the image is deployed. It's important because a container often bundles an entire OS layer and application dependencies — vulnerabilities in a base image or transitive dependency can go unnoticed without scanning, and it's a key supply-chain security control in a CI/CD pipeline.",
+    "key_points": ["scans image layers/packages against CVE databases", "catches vulnerabilities in base images and dependencies, not just app code", "should be a gate in the CI/CD pipeline, not a one-time manual check"],
+    "follow_up_questions": ["What would you do if a scan finds a critical vulnerability in a base image you don't control directly?", "Should image scanning block a deployment automatically? Why or why not?"],
+    "common_mistakes": ["Only scanning application code and forgetting the base image layers", "Treating scanning as a one-time check instead of a recurring pipeline gate"]
+  }
+]

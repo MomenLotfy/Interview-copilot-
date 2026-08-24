@@ -1,0 +1,46 @@
+[
+  {
+    "question": "What is the difference between an IAM role and an IAM user?",
+    "category": "aws",
+    "subcategory": "iam",
+    "difficulty": "junior",
+    "expected_concepts": ["IAM user", "IAM role", "temporary credentials", "assume role", "least privilege"],
+    "ideal_answer": "An IAM user is a persistent identity with its own long-term credentials, meant for a specific person or application. An IAM role has no long-term credentials — it's assumed temporarily by a user, service, or another AWS account, and grants short-lived, automatically-rotating credentials. In practice, EC2 instances, Lambda functions, and cross-account access should use roles, not hardcoded user credentials, following least privilege.",
+    "key_points": ["IAM user has long-term credentials", "IAM role provides temporary, assumable credentials", "prefer roles for services like EC2/Lambda", "least privilege principle"],
+    "follow_up_questions": ["How does an EC2 instance actually use an IAM role under the hood?", "Why is it risky to embed IAM user access keys inside an application?"],
+    "common_mistakes": ["Hardcoding IAM user access keys into application code instead of using an instance role", "Not knowing that role credentials are temporary and rotate automatically"]
+  },
+  {
+    "question": "What's the difference between a Security Group and a Network ACL?",
+    "category": "aws",
+    "subcategory": "networking",
+    "difficulty": "junior",
+    "expected_concepts": ["stateful", "stateless", "instance level", "subnet level", "allow/deny rules"],
+    "ideal_answer": "A Security Group operates at the instance/ENI level and is stateful — if you allow inbound traffic, the matching outbound response is automatically allowed. A Network ACL operates at the subnet level and is stateless — you must explicitly allow both inbound and outbound rules, and it supports both allow and deny rules, unlike security groups which only allow.",
+    "key_points": ["security group = instance level, stateful, allow-only", "NACL = subnet level, stateless, allow and deny rules", "NACL rules are evaluated in order by rule number"],
+    "follow_up_questions": ["If traffic is blocked, how would you determine whether it's the security group or the NACL causing it?", "Why would you use a NACL to explicitly deny a specific IP range?"],
+    "common_mistakes": ["Thinking NACLs are stateful like security groups", "Not knowing NACLs can explicitly deny traffic while security groups cannot"]
+  },
+  {
+    "question": "How would you troubleshoot an EC2 instance that fails health checks behind a Load Balancer?",
+    "category": "aws",
+    "subcategory": "ec2",
+    "difficulty": "junior",
+    "expected_concepts": ["target group health check", "security group rules", "application logs", "health check path/port"],
+    "ideal_answer": "First I'd check the target group's health check configuration — the path, port, and expected response code — and confirm the app is actually serving that path locally with 'curl localhost:<port>/<path>' on the instance. Then I'd verify the security group allows traffic from the load balancer on that port, check the instance's application and system logs for crashes, and confirm the instance itself is passing basic EC2 status checks.",
+    "key_points": ["verify health check path/port matches the app", "curl locally on the instance to confirm the app responds", "check security group allows LB traffic", "check application and EC2 status check logs"],
+    "follow_up_questions": ["What's the difference between EC2 status checks and target group health checks?", "How would you handle a deployment so instances aren't marked unhealthy during a rolling update?"],
+    "common_mistakes": ["Jumping straight to restarting the instance without checking the health check config first", "Forgetting to check the security group between the load balancer and the instance"]
+  },
+  {
+    "question": "What's the difference between S3 storage classes like Standard, Intelligent-Tiering, and Glacier?",
+    "category": "aws",
+    "subcategory": "s3",
+    "difficulty": "junior",
+    "expected_concepts": ["S3 Standard", "Intelligent-Tiering", "Glacier", "retrieval time", "cost tradeoffs"],
+    "ideal_answer": "S3 Standard is for frequently accessed data with the highest availability and lowest latency, at the highest cost. Intelligent-Tiering automatically moves objects between access tiers based on usage patterns, useful when access patterns are unpredictable. Glacier and Glacier Deep Archive are for long-term archival data that's rarely accessed, offering much lower storage cost in exchange for retrieval times ranging from minutes to hours.",
+    "key_points": ["Standard = frequent access, low latency, higher cost", "Intelligent-Tiering = automatic cost optimization for unknown patterns", "Glacier = cheap archival, slower retrieval"],
+    "follow_up_questions": ["How would you set up a lifecycle policy to automatically move old logs to Glacier?", "What would you consider before moving production backups to Glacier Deep Archive?"],
+    "common_mistakes": ["Not knowing Glacier retrieval isn't instant", "Suggesting Glacier for data that needs frequent access, ignoring the retrieval cost/time tradeoff"]
+  }
+]
