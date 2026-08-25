@@ -7,7 +7,7 @@ python-dotenv==1.0.1
 python-multipart==0.0.17
 faster-whisper==1.0.3
 requests==2.32.3  # faster-whisper's utils.py imports this directly but doesn't declare it
-
+groq
 # testing
 pytest==8.3.3
 pytest-asyncio==0.24.0

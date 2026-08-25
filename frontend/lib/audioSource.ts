@@ -1,76 +1,160 @@
 /**
- * AudioSource abstraction: MicrophoneSource | SystemAudioSource.
- *
- * Kept as plain functions (not classes) since each just needs to return a
- * MediaStream — there's no persistent state worth wrapping in an object here.
- * The persistent state (which source is active, the live stream) lives in
- * useAudioSource, which is the thing that actually needs React lifecycle.
+ * AudioSource abstraction:
+ * MicrophoneSource | SystemAudioSource
  */
 
 export type AudioSourceKind = "microphone" | "system";
 
 export function isSystemAudioSupported(): boolean {
-  return typeof navigator !== "undefined" && !!navigator.mediaDevices?.getDisplayMedia;
+  return (
+    typeof navigator !== "undefined" &&
+    typeof navigator.mediaDevices !== "undefined" &&
+    typeof navigator.mediaDevices.getDisplayMedia === "function"
+  );
 }
 
 export async function getMicrophoneStream(): Promise<MediaStream> {
-  if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-    throw new Error("Microphone access isn't supported in this browser.");
+  if (
+    typeof navigator === "undefined" ||
+    !navigator.mediaDevices?.getUserMedia
+  ) {
+    throw new Error(
+      "Microphone access isn't supported in this browser."
+    );
   }
+
   try {
-    return await navigator.mediaDevices.getUserMedia({ audio: true });
-  } catch {
-    throw new Error("Couldn't access the microphone. Check your browser's permission for this site.");
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
+    });
+
+    const audioTracks = stream.getAudioTracks();
+
+    console.log("[Copilot] microphone stream:", {
+      active: stream.active,
+      audioTracks: audioTracks.length,
+      tracks: audioTracks.map((track) => ({
+        label: track.label,
+        enabled: track.enabled,
+        muted: track.muted,
+        readyState: track.readyState,
+      })),
+    });
+
+    if (audioTracks.length === 0) {
+      stream.getTracks().forEach((track) => track.stop());
+
+      throw new Error(
+        "Microphone access succeeded but no audio track was returned."
+      );
+    }
+
+    return stream;
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message.includes("Microphone access succeeded")
+    ) {
+      throw error;
+    }
+
+    throw new Error(
+      "Couldn't access the microphone. Check your browser's permission for this site."
+    );
   }
 }
 
 /**
- * Captures system/tab audio via getDisplayMedia. Browser support for this is
- * inconsistent by design (it's a privacy-sensitive API):
- *   - Chrome/Edge on most platforms: can share a browser tab's audio reliably;
- *     whole-system audio sharing support varies by OS.
- *   - Firefox: no audio capture via getDisplayMedia at all, as of this writing.
- *   - Safari: no getDisplayMedia audio support.
- * Rather than special-casing every browser/OS combination (explicitly out of
- * scope — no OS-specific hacks in the MVP), this asks for both video and audio
- * (some browsers silently drop an audio-only display prompt), verifies an
- * audio track actually came back, and fails with a clear, actionable message
- * if not — the caller (AudioSourceSelector) falls back to offering the
- * microphone instead.
+ * Capture browser tab/system audio.
+ *
+ * Chrome/Edge generally work best with tab audio.
+ * The user must explicitly enable "Share audio" in the browser dialog.
  */
 export async function getSystemAudioStream(): Promise<MediaStream> {
   if (!isSystemAudioSupported()) {
     throw new Error(
-      "This browser doesn't support system/tab audio capture. Try Chrome or Edge, or use the microphone instead."
+      "This browser doesn't support system/tab audio capture. Try Chrome or Edge."
     );
   }
 
   let displayStream: MediaStream;
+
   try {
-    displayStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-  } catch {
-    throw new Error("System audio sharing was cancelled or denied.");
+    displayStream = await navigator.mediaDevices.getDisplayMedia({
+      video: true,
+      audio: true,
+    });
+  } catch (error) {
+    console.error("[Copilot] getDisplayMedia failed:", error);
+
+    throw new Error(
+      "System audio sharing was cancelled or denied."
+    );
   }
 
   const audioTracks = displayStream.getAudioTracks();
   const videoTracks = displayStream.getVideoTracks();
 
+  console.log("[Copilot] display stream:", {
+    audioTracks: audioTracks.length,
+    videoTracks: videoTracks.length,
+    audioTrackStates: audioTracks.map((track) => ({
+      label: track.label,
+      enabled: track.enabled,
+      muted: track.muted,
+      readyState: track.readyState,
+    })),
+  });
+
   if (audioTracks.length === 0) {
-    videoTracks.forEach((track) => track.stop());
+    displayStream.getTracks().forEach((track) => track.stop());
+
     throw new Error(
-      "No audio was shared. Some browsers/OSes only support sharing a specific tab's audio, not the whole " +
-        "system — try again and make sure to check the 'share audio' option, or use the microphone instead."
+      "No audio was shared. When Chrome asks what to share, select a browser tab and make sure 'Share audio' is enabled."
     );
   }
 
-  // We only need audio — stop the video track immediately so the browser's
-  // screen-share indicator can drop as soon as possible and we're not
-  // capturing more than we use.
-  videoTracks.forEach((track) => track.stop());
+  const liveAudioTracks = audioTracks.filter(
+    (track) =>
+      track.readyState === "live" &&
+      track.enabled
+  );
 
-  return new MediaStream(audioTracks);
+  if (liveAudioTracks.length === 0) {
+    displayStream.getTracks().forEach((track) => track.stop());
+
+    throw new Error(
+      "The shared audio track isn't active. Please try sharing the tab again and enable 'Share audio'."
+    );
+  }
+
+  /*
+   * We don't need video after obtaining the audio track.
+   */
+  videoTracks.forEach((track) => {
+    track.stop();
+  });
+
+  const audioOnlyStream = new MediaStream(liveAudioTracks);
+
+  console.log("[Copilot] audio-only stream created:", {
+    active: audioOnlyStream.active,
+    tracks: audioOnlyStream.getAudioTracks().length,
+  });
+
+  return audioOnlyStream;
 }
 
-export async function getAudioStream(kind: AudioSourceKind): Promise<MediaStream> {
-  return kind === "system" ? getSystemAudioStream() : getMicrophoneStream();
+export async function getAudioStream(
+  kind: AudioSourceKind
+): Promise<MediaStream> {
+  if (kind === "system") {
+    return getSystemAudioStream();
+  }
+
+  return getMicrophoneStream();
 }

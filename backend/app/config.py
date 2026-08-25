@@ -13,8 +13,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # --- LLM provider ---
-    llm_provider: str = "anthropic"  # anthropic | openai | gemini
-    llm_model: str = "claude-sonnet-4-6"
+    llm_provider: str = "anthropic"  # anthropic | openai | gemini | groq
+    llm_model: str = ""
     llm_api_key: str = ""
     llm_temperature_classification: float = 0.0
     llm_temperature_generation: float = 0.3

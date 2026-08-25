@@ -12,24 +12,46 @@ import { useCopilot } from "@/lib/useCopilot";
 import type { AnswerMode } from "@/lib/types";
 
 export function CopilotConsole() {
-  const [mode, setMode] = useState<AnswerMode>("short");
+  const [mode, setMode] =
+    useState<AnswerMode>("short");
+
   const audioSource = useAudioSource();
   const copilot = useCopilot();
 
-  const isRunning = copilot.status !== "idle" && copilot.status !== "error";
+  const isRunning =
+    copilot.status !== "idle" &&
+    copilot.status !== "error";
 
   async function handleStart() {
-    const stream = await audioSource.acquire(audioSource.kind);
-    if (!stream) return;
+    if (isRunning) {
+      return;
+    }
+
+    console.log("[Copilot] Start requested:", {
+      source: audioSource.kind,
+      mode,
+    });
+
+    const stream = await audioSource.acquire(
+      audioSource.kind
+    );
+
+    if (!stream) {
+      return;
+    }
+
     copilot.start(stream, mode);
   }
 
   function handleStop() {
+    console.log("[Copilot] Stop requested.");
+
     copilot.stop();
     audioSource.release();
   }
 
-  const combinedError = audioSource.error || copilot.error;
+  const combinedError =
+    audioSource.error || copilot.error;
 
   return (
     <div className="space-y-6">
@@ -38,10 +60,17 @@ export function CopilotConsole() {
           <AudioSourceSelector
             kind={audioSource.kind}
             onChange={audioSource.setKind}
-            systemAudioSupported={audioSource.systemAudioSupported}
+            systemAudioSupported={
+              audioSource.systemAudioSupported
+            }
             disabled={isRunning}
           />
-          <ModeTabs value={mode} onChange={setMode} />
+
+          <ModeTabs
+            value={mode}
+            onChange={setMode}
+          />
+
           {isRunning ? (
             <button
               type="button"
@@ -62,15 +91,27 @@ export function CopilotConsole() {
         </div>
 
         <div className="mt-4 border-t border-border pt-3">
-          <CopilotStatusBar status={copilot.status} audioSourceKind={audioSource.kind} audioActive={audioSource.active} />
+          <CopilotStatusBar
+            status={copilot.status}
+            audioSourceKind={audioSource.kind}
+            audioActive={audioSource.active}
+          />
         </div>
       </div>
 
-      {combinedError && <ErrorPanel message={combinedError} />}
+      {combinedError && (
+        <ErrorPanel message={combinedError} />
+      )}
 
-      <TranscriptPanel transcript={copilot.transcript} whisperLanguage={copilot.whisperLanguage} />
+      <TranscriptPanel
+        transcript={copilot.transcript}
+        whisperLanguage={copilot.whisperLanguage}
+      />
 
-      <CopilotAnswer answer={copilot.answer} processing={copilot.status === "processing"} />
+      <CopilotAnswer
+        answer={copilot.answer}
+        processing={copilot.status === "processing"}
+      />
     </div>
   );
 }

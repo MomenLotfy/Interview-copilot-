@@ -5,36 +5,64 @@ import { analyzeQuestion, transcribeAudio, ApiError } from "./api";
 import { detectQuestion } from "./copilotService";
 import type { AnswerMode, InterviewAnswer } from "./types";
 
-// How long each recorded segment is before it gets transcribed. Short enough
-// that a finished question surfaces quickly after the interviewer stops
-// talking; long enough that Whisper gets a reasonable amount of audio per
-// call instead of firing constantly. Not real voice-activity detection —
-// deliberately simple for the MVP, per the "short processing delay, not a
-// call on every word" requirement.
 const SEGMENT_MS = 4000;
 
 export type CopilotStatus = "idle" | "listening" | "processing" | "error";
 
 function pickSupportedMimeType(): string | undefined {
-  const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
-  if (typeof MediaRecorder === "undefined") return undefined;
-  return candidates.find((type) => MediaRecorder.isTypeSupported(type));
+  const candidates = [
+    "audio/webm;codecs=opus",
+    "audio/webm",
+    "audio/mp4",
+    "audio/ogg;codecs=opus",
+  ];
+
+  if (typeof MediaRecorder === "undefined") {
+    return undefined;
+  }
+
+  return candidates.find((type) =>
+    MediaRecorder.isTypeSupported(type)
+  );
 }
 
-function recordSegment(stream: MediaStream, durationMs: number): Promise<Blob | null> {
+function recordSegment(
+  stream: MediaStream,
+  durationMs: number
+): Promise<Blob | null> {
   return new Promise((resolve) => {
     const mimeType = pickSupportedMimeType();
-    const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+    let recorder: MediaRecorder;
+
+    try {
+      recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
+    } catch {
+      resolve(null);
+      return;
+    }
+
     const chunks: Blob[] = [];
 
     recorder.ondataavailable = (event) => {
-      if (event.data.size > 0) chunks.push(event.data);
+      if (event.data.size > 0) {
+        chunks.push(event.data);
+      }
     };
+
     recorder.onstop = () => {
-      const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+      const blob = new Blob(chunks, {
+        type: recorder.mimeType || "audio/webm",
+      });
+
       resolve(blob.size > 0 ? blob : null);
     };
-    recorder.onerror = () => resolve(null);
+
+    recorder.onerror = () => {
+      resolve(null);
+    };
 
     try {
       recorder.start();
@@ -44,15 +72,99 @@ function recordSegment(stream: MediaStream, durationMs: number): Promise<Blob | 
     }
 
     setTimeout(() => {
-      if (recorder.state !== "inactive") recorder.stop();
+      if (recorder.state !== "inactive") {
+        recorder.stop();
+      }
     }, durationMs);
   });
+}
+
+/**
+ * Prevent Whisper from causing obvious duplicated chunks.
+ *
+ * Examples:
+ *   "you" + "you"              -> "you"
+ *   "what is docker" +
+ *   "what is docker and why"   -> "what is docker and why"
+ */
+function mergeTranscript(
+  current: string,
+  incoming: string
+): string {
+  const next = incoming.trim();
+
+  if (!next) {
+    return current;
+  }
+
+  if (!current) {
+    return next;
+  }
+
+  const currentWords = current.split(/\s+/);
+  const nextWords = next.split(/\s+/);
+
+  // Exact duplicate segment.
+  if (current.trim().toLowerCase() === next.toLowerCase()) {
+    return current;
+  }
+
+  // If the incoming transcript is already contained in the end
+  // of the current transcript, don't append it.
+  const maxOverlap = Math.min(
+    currentWords.length,
+    nextWords.length
+  );
+
+  for (let size = maxOverlap; size >= 1; size--) {
+    const currentTail = currentWords
+      .slice(-size)
+      .join(" ")
+      .toLowerCase();
+
+    const nextHead = nextWords
+      .slice(0, size)
+      .join(" ")
+      .toLowerCase();
+
+    if (currentTail === nextHead) {
+      return [
+        current,
+        ...nextWords.slice(size),
+      ]
+        .join(" ")
+        .trim();
+    }
+  }
+
+  return `${current} ${next}`.trim();
+}
+
+function isOnlyRepeatedShortWord(text: string): boolean {
+  const words = text
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  if (words.length < 2) {
+    return false;
+  }
+
+  const first = words[0];
+
+  return (
+    first.length <= 5 &&
+    words.every((word) => word === first)
+  );
 }
 
 export function useCopilot() {
   const [status, setStatus] = useState<CopilotStatus>("idle");
   const [transcript, setTranscript] = useState("");
-  const [whisperLanguage, setWhisperLanguage] = useState<string | null>(null);
+  const [whisperLanguage, setWhisperLanguage] = useState<string | null>(
+    null
+  );
   const [answer, setAnswer] = useState<InterviewAnswer | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,31 +186,68 @@ export function useCopilot() {
     async (stream: MediaStream, mode: AnswerMode) => {
       while (runningRef.current) {
         const blob = await recordSegment(stream, SEGMENT_MS);
-        if (!runningRef.current) break;
-        if (!blob) continue; // nothing captured this cycle — keep listening
+
+        if (!runningRef.current) {
+          break;
+        }
+
+        if (!blob) {
+          continue;
+        }
 
         let segmentText = "";
         let segmentLanguage: string | null = null;
+
         try {
           const result = await transcribeAudio(blob);
-          segmentText = result.transcript;
+
+          segmentText = result.transcript.trim();
           segmentLanguage = result.whisper_language;
         } catch {
-          // Silence between sentences produces "no speech detected" from
-          // Whisper constantly — that's expected while listening, not an
-          // error worth surfacing. Real connectivity errors will keep
-          // recurring every segment; if that turns out to be too noisy in
-          // practice, this is the place to add a consecutive-failure counter.
+          // Whisper can legitimately return no speech for a silent segment.
           continue;
         }
-        if (!runningRef.current) break;
-        if (!segmentText.trim()) continue;
 
-        bufferRef.current = bufferRef.current ? `${bufferRef.current} ${segmentText}`.trim() : segmentText;
-        if (segmentLanguage) setWhisperLanguage(segmentLanguage);
+        if (!runningRef.current) {
+          break;
+        }
+
+        if (!segmentText) {
+          continue;
+        }
+
+        /*
+         * Ignore obvious Whisper noise such as:
+         *
+         *   You
+         *   You
+         *   You
+         *
+         * without throwing away normal sentences.
+         */
+        if (
+          isOnlyRepeatedShortWord(segmentText) &&
+          bufferRef.current.trim() === ""
+        ) {
+          continue;
+        }
+
+        const merged = mergeTranscript(
+          bufferRef.current,
+          segmentText
+        );
+
+        bufferRef.current = merged;
+
+        if (segmentLanguage) {
+          setWhisperLanguage(segmentLanguage);
+        }
+
         setTranscript(bufferRef.current);
 
-        const { verdict } = detectQuestion(bufferRef.current);
+        const { verdict } = detectQuestion(
+          bufferRef.current
+        );
 
         if (verdict === "transition") {
           clearBuffer();
@@ -107,23 +256,32 @@ export function useCopilot() {
 
         if (verdict === "question") {
           const questionText = bufferRef.current;
+
           clearBuffer();
+
           setStatus("processing");
+
           try {
             const result = await analyzeQuestion({
               transcript: questionText,
               mode,
               whisperLanguage: segmentLanguage,
             });
+
             setAnswer(result);
             setError(null);
           } catch (err) {
-            setError(err instanceof ApiError ? err.message : "Analysis failed unexpectedly.");
+            setError(
+              err instanceof ApiError
+                ? err.message
+                : "Analysis failed unexpectedly."
+            );
           } finally {
-            if (runningRef.current) setStatus("listening");
+            if (runningRef.current) {
+              setStatus("listening");
+            }
           }
         }
-        // verdict === "pending" -> keep looping; buffer keeps growing (capped inside detectQuestion)
       }
     },
     [clearBuffer]
@@ -134,12 +292,22 @@ export function useCopilot() {
       setError(null);
       setAnswer(null);
       clearBuffer();
+
       runningRef.current = true;
       setStatus("listening");
-      loop(stream, mode);
+
+      void loop(stream, mode);
     },
     [clearBuffer, loop]
   );
 
-  return { status, transcript, whisperLanguage, answer, error, start, stop };
+  return {
+    status,
+    transcript,
+    whisperLanguage,
+    answer,
+    error,
+    start,
+    stop,
+  };
 }
