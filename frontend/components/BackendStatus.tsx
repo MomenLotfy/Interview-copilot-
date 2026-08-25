@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { API_BASE_URL } from "@/lib/api";
 
 type Status = "checking" | "online" | "offline";
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
 const DOT_CLASSES: Record<Status, string> = {
   checking: "bg-ink-faint",
@@ -32,7 +31,7 @@ export function BackendStatus() {
         if (!cancelled) setStatus("offline");
       }
     }
-
+    
     check();
     const interval = setInterval(check, 15000);
     return () => {

@@ -41,8 +41,10 @@ class TestTranscribeEndpoint:
         assert resp.status_code == 422
 
     def test_transcription_error_returns_502_not_crash(self, client_with_fake_transcriber):
+        # A *real* transcription failure (model crash, file unreadable) still
+        # returns 502 — only silent / too-short audio is treated as success.
         client, _, set_error = client_with_fake_transcriber
-        set_error(TranscriptionError("silent audio, no speech detected"))
+        set_error(TranscriptionError("Whisper transcription failed: bad decode"))
 
         resp = client.post(
             "/api/interview/transcribe",
@@ -50,7 +52,24 @@ class TestTranscribeEndpoint:
         )
 
         assert resp.status_code == 502
-        assert "silent audio" in resp.json()["detail"]
+        assert "Whisper transcription failed" in resp.json()["detail"]
+
+    def test_silent_audio_returns_200_with_empty_transcript(self, client_with_fake_transcriber):
+        # Silent / no-speech audio is NOT an error — it returns 200 with
+        # an empty transcript so the Copilot frontend can treat it as
+        # "nothing to analyze yet" without showing a red error panel.
+        client, set_result, _ = client_with_fake_transcriber
+        set_result("", "en")
+
+        resp = client.post(
+            "/api/interview/transcribe",
+            files={"audio": ("question.webm", io.BytesIO(b"fake-audio-bytes"), "audio/webm")},
+        )
+
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["transcript"] == ""
+        assert body["whisper_language"] == "en"
 
     def test_oversized_file_returns_413(self, client_with_fake_transcriber, monkeypatch):
         client, set_result, _ = client_with_fake_transcriber

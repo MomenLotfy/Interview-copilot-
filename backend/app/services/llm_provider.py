@@ -72,7 +72,14 @@ class AnthropicProvider(LLMProvider):
 
     def __init__(self, settings: Settings):
         self._settings = settings
-        self._model = settings.llm_model or "claude-sonnet-4-6"
+        # No silent fallback. The previous `claude-sonnet-4-6` hardcoding
+        # could mask a misconfigured env. Surface the problem instead.
+        self._model = settings.llm_model.strip()
+        if not self._model:
+            raise LLMProviderError(
+                "LLM_MODEL is not set. Configure it in backend/.env "
+                "(e.g. LLM_MODEL=claude-sonnet-4-6) or via Replit Secrets."
+            )
 
     async def complete(
         self,
@@ -143,10 +150,16 @@ class GroqProvider(LLMProvider):
     def __init__(self, settings: Settings):
         self._settings = settings
 
-        # The model comes from .env through Settings.
-        # Keep a fallback so the provider remains usable if the value
-        # is accidentally omitted.
-        self._model = settings.llm_model or "llama-3.1-8b-instant"
+        # The model must come from the environment. We refuse to silently
+        # substitute a hardcoded model — the previously used
+        # `llama-3.1-8b-instant` was retired by Groq and would 404.
+        self._model = settings.llm_model.strip()
+
+        if not self._model:
+            raise LLMProviderError(
+                "LLM_MODEL is not set. Configure it in backend/.env "
+                "(e.g. LLM_MODEL=llama-3.3-70b-versatile) or via Replit Secrets."
+            )
 
     async def complete(
         self,
@@ -189,10 +202,18 @@ class GroqProvider(LLMProvider):
                 max_tokens=max_tokens,
             )
         except Exception as exc:
+            # Surface a useful category (auth, rate limit, network, model) so
+            # the frontend can show a meaningful error and the operator can
+            # diagnose without a stack trace.
             raise LLMProviderError(
                 f"Groq API call failed "
-                f"(model={self._model}): {exc}"
+                f"(model={self._model}, provider=groq): {exc}"
             ) from exc
+
+        if response is None:
+            raise LLMProviderError(
+                f"Groq returned a null response (model={self._model})."
+            )
 
         if not response.choices:
             raise LLMProviderError(

@@ -6,7 +6,13 @@ class TestHealth:
         client, _ = client_with_fake_llm
         resp = client.get("/api/health")
         assert resp.status_code == 200
-        assert resp.json() == {"status": "ok"}
+        body = resp.json()
+        # The health endpoint returns at minimum {"status": "ok"};
+        # additional fields (service name, version) are allowed and
+        # required by deployment healthchecks.
+        assert body.get("status") == "ok"
+        assert "service" in body
+        assert "version" in body
 
 
 class TestAnalyzeEndpoint:

@@ -11,7 +11,10 @@ complete question, without transcribing filler or transition talk into an LLM ca
 **Current state:** backend (FastAPI, 72 passing tests) + a Next.js frontend with three
 flows — an Analyze console (`/`), a Training Mode console (`/evaluate`), and a Copilot
 Mode console (`/copilot`). Everything works end-to-end today, including live microphone
-and system/tab audio capture via local, offline Whisper transcription.
+and system/tab audio capture via local, offline Whisper transcription. Production
+deployment uses Next.js `output: "export"` (static export) served by the FastAPI
+process itself, so a single port hosts both the UI and the API — the recommended
+topology for Replit.
 
 ## Architecture
 

@@ -1,6 +1,25 @@
 import type { AnswerMode, ApiErrorBody, EvaluationResult, InterviewAnswer, Language } from "./types";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+/**
+ * Public, browser-facing backend URL.
+ *
+ * Configure at build time via `NEXT_PUBLIC_API_BASE_URL`. Replit sets
+ * this to the deployed backend's public URL (e.g.
+ * `https://<repl-name>.<user>.repl.co`); local dev defaults to
+ * `http://localhost:8000`.
+ *
+ * In the browser, `NEXT_PUBLIC_*` is inlined at build time, so changing
+ * this requires a rebuild. On Replit, the build is triggered by the
+ * deployment step.
+ */
+export const API_BASE_URL: string =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+
+/**
+ * `true` when API requests should be sent to a relative URL (same-origin
+ * as the page). Used by the static-export deployment topology.
+ */
+export const API_BASE_URL_IS_RELATIVE = API_BASE_URL === "";
 
 export class ApiError extends Error {
   status: number;
@@ -28,8 +47,10 @@ async function postJson<T>(path: string, payload: unknown): Promise<T> {
     });
   } catch {
     throw new ApiError(
-      "Can't reach the backend. Is it running at " + API_BASE_URL + "?",
-      0
+      API_BASE_URL_IS_RELATIVE
+        ? "Can't reach the backend at /api on this host."
+        : "Can't reach the backend. Is it running at " + API_BASE_URL + "?",
+      0,
     );
   }
 
@@ -94,7 +115,12 @@ export async function transcribeAudio(audioBlob: Blob): Promise<TranscribeResult
       body: formData,
     });
   } catch {
-    throw new ApiError("Can't reach the backend. Is it running at " + API_BASE_URL + "?", 0);
+    throw new ApiError(
+      API_BASE_URL_IS_RELATIVE
+        ? "Can't reach the backend at /api on this host."
+        : "Can't reach the backend. Is it running at " + API_BASE_URL + "?",
+      0,
+    );
   }
 
   let body: unknown = undefined;

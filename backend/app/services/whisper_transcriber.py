@@ -3,9 +3,27 @@ Speech-to-text service using faster-whisper (local, offline — no audio ever
 leaves the machine).
 
 The model is loaded lazily and cached process-wide: the first transcription
-request pays the model-load cost, every request after that reuses it. This
-keeps startup fast and avoids loading a model the user might never need if
-they only use the typed-transcript flow.
+request pays the model-load cost, every request after that reuses it.
+
+Silence/short audio handling
+----------------------------
+Earlier versions of this service raised `TranscriptionError` whenever Whisper
+returned no text. That made silence look identical to a real failure, which
+caused two problems:
+
+1. The frontend had to special-case "no speech" errors just to avoid
+   spamming the user with red error panels during normal quiet stretches.
+2. Operators could not tell from the logs whether the pipeline broke or the
+   user just wasn't speaking.
+
+We now distinguish the two cases explicitly:
+
+- **Silent / too short to recognise** → return `("", info.language)`. The
+  caller (and the UI) treats an empty transcript as "no question yet" — the
+  normal Copilot behavior of keep-listening, not an error.
+- **Anything else that goes wrong** (model won't load, file unreadable,
+  Whisper crashes mid-decoding) → still raise `TranscriptionError` so the
+  FastAPI layer returns a clean 502 with a useful message.
 """
 
 import asyncio
@@ -19,7 +37,11 @@ logger = logging.getLogger(__name__)
 
 
 class TranscriptionError(RuntimeError):
-    """Raised when audio cannot be transcribed."""
+    """Raised when audio cannot be transcribed for a *real* reason.
+
+    Silent / too-short audio is NOT a TranscriptionError — it returns an
+    empty transcript so the caller can treat it as "no speech detected yet".
+    """
 
 
 class WhisperTranscriber:
@@ -74,14 +96,21 @@ class WhisperTranscriber:
         except Exception as exc:  # noqa: BLE001 - surface as our typed error
             raise TranscriptionError(f"Whisper transcription failed: {exc}") from exc
 
-        if not text:
-            raise TranscriptionError("Transcription produced no text — the audio may be silent or too short.")
-
-        return text, info.language
+        # NOTE: empty text is *expected* for silent / very short audio. We
+        # return it as-is (with the detected language, defaulting to "en"
+        # if Whisper didn't commit to one) so the frontend can treat
+        # "nothing to analyze yet" as a normal keep-listening state instead
+        # of a red error panel.
+        language = getattr(info, "language", None) or "en"
+        return text, language
 
     async def transcribe(self, audio_bytes: bytes, filename_hint: str = "audio.webm") -> tuple[str, str]:
         """
         Transcribe raw audio bytes. Returns (transcript, whisper_language).
+
+        Returns `("", "<lang>")` for silent audio — that is NOT an error.
+        Raises `TranscriptionError` only for genuine transcription failures.
+
         Runs the blocking faster-whisper call in a worker thread so it
         doesn't block the FastAPI event loop.
         """
