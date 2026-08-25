@@ -1,30 +1,20 @@
-# Replit configuration for AI Interview Copilot.
-#
-# Architecture: single Repl. The FastAPI backend listens on $PORT (the
-# only public port Replit exposes). When the frontend has been built
-# (`cd frontend && npm run build` produces `frontend/out/`), the same
-# FastAPI process serves those static files at every non-/api path, so
-# the entire app — UI and API — is reachable at the Repl's public URL.
-#
-# For a fully configured deployment, the required Secrets are:
-#   LLM_PROVIDER        e.g. "groq"
-#   LLM_MODEL           e.g. "llama-3.3-70b-versatile"
-#   LLM_API_KEY         your provider key (never committed)
-#   WHISPER_MODEL       e.g. "base"
-#   CORS_ORIGINS        the Repl's public URL (https://<repl>.<user>.repl.co)
-
-run = ["bash", "scripts/replit_run.sh"]
-
-[env]
-PYTHONUNBUFFERED = "1"
-PYTHONDONTWRITEBYTECODE = "1"
-APP_ENV = "replit"
-
-[nix]
-channel = "nix-22.11"
+modules = ["nodejs-24"]
 
 [deployment]
-build = ["bash", "scripts/replit_build.sh"]
-run = ["bash", "scripts/replit_run.sh"]
-deploymentTarget = "cloudrun"
-ignorePorts = false
+router = "application"
+deploymentTarget = "autoscale"
+
+[deployment.postBuild]
+args = ["pnpm", "store", "prune"]
+env = { "CI" = "true" }
+
+[workflows]
+runButton = "Project"
+
+[agent]
+stack = "PNPM_WORKSPACE"
+expertMode = true
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 20000
